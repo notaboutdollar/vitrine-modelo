@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+cache/
+prints/
+.DS_Store

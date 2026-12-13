@@ -1,0 +1,11 @@
+{
+  "nome": "Seu nome",
+  "selo": "vitrine",
+  "cor": "#3dd65c",
+  "pastas": {
+    "carrosseis": "conteudo/carrosseis",
+    "videos": "conteudo/videos",
+    "estilos": "conteudo/estilos",
+    "referencias": "conteudo/referencias"
+  }
+}

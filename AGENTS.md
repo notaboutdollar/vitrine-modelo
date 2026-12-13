@@ -1,0 +1,98 @@
+# Vitrine: o que uma IA faz com este kit
+
+Este repositório é um site escuro, em fileiras, no jeito de uma prateleira de séries. A pessoa vê carrosséis, vídeos, estilos e referências, e marca o que aprovou. O exemplo dentro de `conteudo/` é fictício. Não é de ninguém.
+
+Quem pediu o site manda. Você monta o site dela. Não inventa peça, não posta, não cria conta e não dá nota no trabalho dela.
+
+## Antes de editar
+
+1. Leia `casa.json`. Ali estão o nome, a cor e as pastas.
+2. Leia o que já existe em `conteudo/`.
+3. Pergunte só o que não dá pra decidir: onde estão os arquivos dela, se ela ainda não entregou nenhum.
+
+Se as pastas dela já existem em outro lugar do computador, aponte `casa.json` pra lá (caminho relativo ou absoluto). Não copie arquivo grande sem necessidade. Não apague o original.
+
+## Onde cada coisa entra
+
+| O quê | Pasta | Arquivo que manda |
+|---|---|---|
+| Carrossel | `conteudo/carrosseis/<nome>/` | `roteiro.md` |
+| Slides do Instagram | `.../instagram/` | `01.png`, `02.png`, na ordem do nome |
+| Slides do TikTok | `.../tiktok/` | os mesmos números, lado a lado |
+| Legendas | na pasta da peça | `legenda-instagram.md`, `legenda-tiktok.md` |
+| Vídeo | `conteudo/videos/<nome>/` | `ficha.md` |
+| Versões do vídeo | na mesma pasta | `v1.mp4`, `v2.mp4`, `v3.mp4`, `v4.mp4` |
+| Legenda falada e copy | na mesma pasta | `v1.srt`, `v1-copy.md` |
+| Capa | na mesma pasta | `capa.jpg` (ou `.png`, `.webp`, `.svg`) |
+| Estilo com nome | `conteudo/estilos/` | um `.md` por estilo |
+| Referência | `conteudo/referencias/<nome>/` | `ficha.md` e, se tiver, `video.mp4` |
+
+Imagem aceita: png, jpg, jpeg, webp, gif, svg. Vídeo aceito: mp4, mov, webm, m4v.
+
+Uma segunda versão do carrossel pode ficar numa subpasta (`rascunho/`, `final/`) com `instagram/` e `tiktok/` dentro. A pasta chamada `final` aparece primeiro.
+
+## O que escrever no arquivo
+
+Na primeira parte do `roteiro.md`, da `ficha.md` ou do estilo:
+
+```markdown
+# Título que a pessoa vê
+Status: rascunho
+Formato: Photo dump
+Estilo: Photo dump
+Motivo: só quando o status for reprovado
+```
+
+No estilo, a primeira linha depois do título é `Tipo: video`, `Tipo: carrossel` ou `Tipo: imagem`. A linha `Exemplo: nome-da-pasta` liga o estilo a uma peça que já existe.
+
+Na referência:
+
+```markdown
+# Nome da referência
+Link: https://endereco-do-post
+Tipo: video
+```
+
+Regras de status, sem exceção:
+
+- Só estas palavras: `rascunho`, `aprovado`, `reprovado`, `postado`.
+- Sem a linha `Status:`, o site mostra **sem status**. Não chute.
+- `reprovado` sem a linha `Motivo:` aparece como "sem motivo". Não invente o motivo.
+- A data do card é a da última mudança no arquivo. Não invente data.
+- Arquivo que devia existir e não existe aparece como **faltando**. Não crie um substituto calado.
+
+Quando a pessoa disser que aprovou ou reprovou, escreva a linha no arquivo dela e gere de novo. O botão não grava sozinho: este kit abre direto do arquivo, sem servidor.
+
+## Como gerar
+
+Na pasta do kit, com Python 3.11 ou mais novo, só a biblioteca que já vem com ele:
+
+```bash
+python gerar.py
+python conferir.py
+```
+
+`gerar.py` reescreve `site/` e diz quantas peças achou. `conferir.py` termina com erro se alguma página apontar pra um arquivo que não existe. Abra `site/index.html` no navegador.
+
+Pra ver em tamanho de computador e de celular, se o Edge estiver instalado:
+
+```bash
+python prints.py
+```
+
+Os prints caem em `prints/`. Olhe. Card sem imagem, texto cortado ou página em branco é erro.
+
+## O que não fazer
+
+- Não troque o exemplo por conteúdo de outra pessoa.
+- Não publique o site na internet se tiver rascunho ou vídeo de terceiros. Se a pessoa pedir pra publicar, avise isso antes e espere o ok.
+- Não adicione framework, biblioteca nova, CDN nem conta.
+- Não dê nota, ranking nem opinião nas peças. O site mostra. Quem decide é a pessoa.
+- Não apague os arquivos originais dela.
+
+## Pronto quando
+
+1. `python gerar.py` termina sem erro e lista as peças dela, não as de exemplo (se ela já entregou as dela).
+2. `python conferir.py` termina com código 0.
+3. `site/index.html` abre, com o nome que está em `casa.json`.
+4. Você diz pra ela o caminho do `index.html` e, se tirou print, mostra o print.
