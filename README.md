@@ -4,7 +4,7 @@ Um site privado, no seu computador, pra ver e validar carrosséis, vídeos, esti
 
 O que está em `conteudo/` é **exemplo**. Não é de uma pessoa real. Troque pelos seus arquivos.
 
-O caminho completo, da instalação até o que cada parte da tela faz, está no [passo a passo](PASSO-A-PASSO.md).
+O caminho completo, da instalação até o que cada parte da tela faz, está no [passo a passo](PASSO-A-PASSO.md). O vídeo, com as telas do exemplo: [como funciona](como-funciona.mp4).
 
 ## Abrir o exemplo
 

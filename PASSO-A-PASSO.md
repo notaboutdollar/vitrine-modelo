@@ -2,6 +2,8 @@
 
 Um site no seu computador, em fileiras, pra ver carrosséis, vídeos, estilos e referências e marcar o que você aprovou. O exemplo que vem junto é fictício. Troque pelos seus arquivos.
 
+O vídeo deste caminho, do GitHub até o aprovado e o reprovado: [como funciona](como-funciona.mp4).
+
 ```mermaid
 flowchart LR
   pastas[Pastas com as peças] --> gerar[python gerar.py]
