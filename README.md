@@ -4,6 +4,8 @@ Um site privado, no seu computador, pra ver e validar carrosséis, vídeos, esti
 
 O que está em `conteudo/` é **exemplo**. Não é de uma pessoa real. Troque pelos seus arquivos.
 
+O caminho completo, da instalação até o que cada parte da tela faz, está no [passo a passo](PASSO-A-PASSO.md).
+
 ## Abrir o exemplo
 
 Abra [site/index.html](site/index.html) no navegador. Não precisa de conta nem de internet.

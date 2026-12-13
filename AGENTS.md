@@ -2,7 +2,7 @@
 
 Este repositório é um site escuro, em fileiras, no jeito de uma prateleira de séries. A pessoa vê carrosséis, vídeos, estilos e referências, e marca o que aprovou. O exemplo dentro de `conteudo/` é fictício. Não é de ninguém.
 
-Quem pediu o site manda. Você monta o site dela. Não inventa peça, não posta, não cria conta e não dá nota no trabalho dela.
+Quem pediu o site manda. Você monta o site dela. Não inventa peça, não posta, não cria conta e não dá nota no trabalho dela. O texto pra pessoa, sem jargão, está em `PASSO-A-PASSO.md`. Mande ela pra esse arquivo.
 
 ## Antes de editar
 
