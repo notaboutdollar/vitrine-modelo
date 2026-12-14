@@ -4,6 +4,7 @@ Uso: python testes/testar.py
 Cada teste copia o kit, troca o conteúdo, roda o gerar.py e o conferir.py de verdade e olha o resultado.
 """
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -106,6 +107,30 @@ class Kit(unittest.TestCase):
         self.carrossel("r", "# R\nStatus: reprovado\n")
         self.assertEqual(rodar(self.kit, "gerar.py")[0], 0)
         self.assertIn("Sem motivo escrito.", (self.kit / "site/p/c-r.html").read_text(encoding="utf-8"))
+
+    def test_referencia_nao_vira_destaque_nem_ganha_status(self):
+        self.carrossel("minha", "# Minha peça\nStatus: rascunho\n")
+        self.arquivo("referencias/alheia/capa.svg", SVG)
+        ficha = self.arquivo("referencias/alheia/ficha.md", "# Post alheio\nLink: https://example.com\n")
+        depois = ficha.stat().st_mtime + 3600
+        os.utime(ficha, (depois, depois))
+        codigo, saida = rodar(self.kit, "gerar.py")
+        self.assertEqual(codigo, 0, saida)
+        home = (self.kit / "site" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("<h1>Minha peça</h1>", home)
+        self.assertNotIn("<h1>Post alheio</h1>", home)
+        self.assertIn("Post alheio", home)
+        self.assertNotIn("sem status</span>", paginas(self.kit))
+
+    def test_so_com_referencia_a_home_abre_sem_destaque(self):
+        self.arquivo("referencias/alheia/capa.svg", SVG)
+        self.arquivo("referencias/alheia/ficha.md", "# Post alheio\nLink: https://example.com\n")
+        codigo, saida = rodar(self.kit, "gerar.py")
+        self.assertEqual(codigo, 0, saida)
+        home = (self.kit / "site" / "index.html").read_text(encoding="utf-8")
+        self.assertNotIn("id='inicio'", home)
+        codigo, saida = rodar(self.kit, "conferir.py")
+        self.assertEqual(codigo, 0, saida)
 
     def test_pasta_de_conteudo_dentro_do_site_nao_e_apagada(self):
         meu = self.kit / "site" / "meus" / "arquivo.txt"

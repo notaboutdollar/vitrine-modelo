@@ -247,7 +247,10 @@ def casa():
     return {"nome": nome, "selo": selo, "cor": cor, "pastas": pastas}
 
 
-def chip(status):
+def chip(p):
+    if p["tipo"] == "ref":   # referência não é peça pra aprovar: não tem status
+        return ""
+    status = p["status"]
     if status in STATUS_OK:
         return f"<span class='chip {status}'>{esc(status)}</span>"
     return "<span class='chip sem'>sem status</span>"
@@ -442,9 +445,9 @@ def card(p, forma, pagina, busca):
         attrs += f" data-video='{esc(url_de(p['video'], pagina))}'"
     linha = [data_br(p["atualizado"]), p.get("formato") or ""]
     return (f"<a class='card {forma}' href='p/{p['id']}.html'{attrs}>"
-            f"<div class='thumb'>{capa_html(src, p['formato'])}<span class='selo'>{chip(p['status'])}</span>"
+            f"<div class='thumb'>{capa_html(src, p['formato'])}<span class='selo'>{chip(p)}</span>"
             f"<div class='rodape'><div class='t'>{esc(p['titulo'])}</div></div></div>"
-            f"<div class='info' hidden><div class='linha'>{chip(p['status'])}{spans(linha)}</div></div></a>")
+            f"<div class='info' hidden><div class='linha'>{chip(p)}{spans(linha)}</div></div></a>")
 
 
 def fileira(titulo, pecas, forma, pagina, id_=None):
@@ -521,7 +524,7 @@ def billboard(p, pagina):
     botao = f"<button class='btn branco' type='button' data-abre-grupo='bb'>{PLAY}{acao}</button>" if grupo else ""
     return (f"<section class='billboard {p['tipo']}' id='inicio'><img class='bb-borrado' src='{esc(capa)}' alt=''>{fundo}"
             f"<div class='bb-escuro'></div><div class='bb-txt'><div class='bb-capa-cel'><img src='{esc(capa)}' alt=''></div>"
-            f"<h1>{esc(p['titulo'])}</h1><div class='linha bb-linha'>{chip(p['status'])}{spans([data_br(p['atualizado']), p.get('formato')])}</div>{sin}"
+            f"<h1>{esc(p['titulo'])}</h1><div class='linha bb-linha'>{chip(p)}{spans([data_br(p['atualizado']), p.get('formato')])}</div>{sin}"
             f"<div class='botoes'>{botao}<a class='btn cinza' href='p/{p['id']}.html' data-id='{p['id']}'>{INFO}Mais informações</a></div></div>"
             f"<div hidden>{links}</div></section>")
 
@@ -570,7 +573,7 @@ def info_det(p, direita):
     aviso = ""
     if p["status"] == "reprovado":
         aviso = f"<p class='motivo'>{esc(p['motivo'] or 'Sem motivo escrito.')}</p>"
-    return (f"{aviso}<div class='p-info'><div class='p-esq'><div class='linha grande'>{chip(p['status'])}{spans(linha)}</div>{sin}</div>"
+    return (f"{aviso}<div class='p-info'><div class='p-esq'><div class='linha grande'>{chip(p)}{spans(linha)}</div>{sin}</div>"
             f"<div class='p-dir'>{dirs}</div></div>")
 
 
@@ -663,7 +666,7 @@ def mini(p, pagina):
     forma = "c916" if p["tipo"] == "video" else "c45"
     return (f"<a class='mini' href='{p['id']}.html' data-peca='{p['id']}'><div class='thumb {forma}'>{capa_html(src, p['formato'])}</div>"
             f"<div class='mini-txt'><div class='t'>{esc(p['titulo'])}</div>"
-            f"<div class='linha'>{chip(p['status'])}{spans([data_br(p['atualizado'])])}</div></div></a>")
+            f"<div class='linha'>{chip(p)}{spans([data_br(p['atualizado'])])}</div></div></a>")
 
 
 def srt_html(texto):
@@ -754,7 +757,7 @@ def mini_estilo(e, pagina):
     src = url_de(e["capa"], pagina) if e.get("capa") else ""
     forma = "c45" if e["de"] == "carrossel" else "c916"
     return (f"<a class='mini' href='{e['id']}.html' data-peca='{e['id']}'><div class='thumb {forma}'>{capa_html(src, e['formato'])}</div>"
-            f"<div class='mini-txt'><div class='t'>{esc(e['titulo'])}</div><div class='linha'>{chip(e['status'])}</div></div></a>")
+            f"<div class='mini-txt'><div class='t'>{esc(e['titulo'])}</div><div class='linha'>{chip(e)}</div></div></a>")
 
 
 def pagina_ref(r, cfg, refs):
@@ -783,7 +786,7 @@ def resumo(lst, um, varios):
 def home(cfg, carrosseis, videos, estilos, refs):
     pagina = SITE / "index.html"
     pecas = carrosseis + videos
-    com_capa = [p for p in pecas + refs if p.get("capa")]
+    com_capa = [p for p in pecas if p.get("capa")]   # referência é de outra pessoa: não vai pro destaque
     bb = max(com_capa, key=lambda p: p["atualizado"]) if com_capa else None
     sit = {s: [p for p in pecas if situacao(p) == s] for s in ("falta", "aprovados", "reprovados", "postados")}
     por_formato = {}

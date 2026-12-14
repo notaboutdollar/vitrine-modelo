@@ -118,7 +118,7 @@ O terceiro comando é opcional. Com o Edge instalado, `python testes/prints.py` 
 | Parte | Função |
 |---|---|
 | Topo | Nome, menu e busca. A busca olha título e formato, sem acento. |
-| Destaque | A peça mais recente que tem capa. |
+| Destaque | A sua peça mais recente que tem capa. Referência não entra aqui. |
 | Falta o ok | Rascunho, ou peça sem a linha `Status:`. |
 | Aprovados | `Status: aprovado` |
 | Reprovados | `Status: reprovado`, com o motivo do lado |
