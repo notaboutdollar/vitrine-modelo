@@ -5,6 +5,7 @@ Cada teste copia o kit, troca o conteúdo, roda o gerar.py e o conferir.py de ve
 """
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -118,7 +119,7 @@ class Kit(unittest.TestCase):
             self.assertEqual(pagina.count(aviso), 1, nome)
             self.assertLess(pagina.index("<div class='p-esq'>"), pagina.index(aviso), nome)
 
-    def test_referencia_nao_vira_destaque_nem_ganha_status(self):
+    def test_referencia_nao_entra_na_abertura_nem_ganha_status(self):
         self.carrossel("minha", "# Minha peça\nStatus: rascunho\n")
         self.arquivo("referencias/alheia/capa.svg", SVG)
         ficha = self.arquivo("referencias/alheia/ficha.md", "# Post alheio\nLink: https://example.com\n")
@@ -127,20 +128,58 @@ class Kit(unittest.TestCase):
         codigo, saida = rodar(self.kit, "gerar.py")
         self.assertEqual(codigo, 0, saida)
         home = (self.kit / "site" / "index.html").read_text(encoding="utf-8")
-        self.assertIn("<h1>Minha peça</h1>", home)
-        self.assertNotIn("<h1>Post alheio</h1>", home)
+        abertura = re.search(r"<section class='mural'.*?</section>", home, re.S).group(0)
+        self.assertIn("minha/instagram/01.svg", abertura)
+        self.assertNotIn("alheia", abertura)
+        self.assertIn("1 peça esperando o seu ok.", abertura)
         self.assertIn("Post alheio", home)
         self.assertNotIn("sem status</span>", paginas(self.kit))
 
-    def test_so_com_referencia_a_home_abre_sem_destaque(self):
+    def test_so_com_referencia_a_home_abre_sem_abertura(self):
         self.arquivo("referencias/alheia/capa.svg", SVG)
         self.arquivo("referencias/alheia/ficha.md", "# Post alheio\nLink: https://example.com\n")
         codigo, saida = rodar(self.kit, "gerar.py")
         self.assertEqual(codigo, 0, saida)
         home = (self.kit / "site" / "index.html").read_text(encoding="utf-8")
-        self.assertNotIn("id='inicio'", home)
+        self.assertNotIn("class='mural'", home)
+        self.assertIn("Nada esperando o seu ok.", home)
         codigo, saida = rodar(self.kit, "conferir.py")
         self.assertEqual(codigo, 0, saida)
+
+    def test_cada_peca_cai_na_sua_pasta_com_o_motivo(self):
+        for nome, linhas in (("a", "aprovado"), ("b", "reprovado\nMotivo: letra pequena"), ("c", "postado"), ("d", "rascunho")):
+            self.carrossel(nome, f"# Peça {nome}\nStatus: {linhas}\n")
+        self.assertEqual(rodar(self.kit, "gerar.py")[0], 0)
+        home = (self.kit / "site/index.html").read_text(encoding="utf-8")
+        for pasta, nome in (("falta", "d"), ("aprovados", "a"), ("reprovados", "b"), ("postados", "c")):
+            bloco = re.search(rf"<section class='dentro sit' id='{pasta}'>.*?</section>", home, re.S).group(0)
+            self.assertEqual(re.findall(r"href='p/c-(\w)\.html'", bloco), [nome], pasta)
+            self.assertEqual("letra pequena" in bloco, pasta == "reprovados", pasta)
+
+    def test_a_pagina_da_peca_mostra_so_ela(self):
+        for nome in ("a", "b"):
+            self.carrossel(nome, f"# Peça {nome}\nStatus: rascunho\n")
+        self.assertEqual(rodar(self.kit, "gerar.py")[0], 0)
+        self.assertNotIn("Peça b", (self.kit / "site/p/c-a.html").read_text(encoding="utf-8"))
+
+    def test_cor_escolhida_continua_legivel(self):
+        def luz(cor):
+            canais = [int(cor[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+            r, g, b = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in canais]
+            return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+        def contraste(a, b):
+            maior, menor = sorted((luz(a), luz(b)), reverse=True)
+            return (maior + 0.05) / (menor + 0.05)
+        self.carrossel("um", "# Um\nStatus: rascunho\n")
+        dados = json.loads((self.kit / "casa.json").read_text(encoding="utf-8"))
+        for cor in ("#3dd65c", "#10107a", "#000000", "#ffffff", "#e50914", "#ffe600"):
+            dados["cor"] = cor
+            (self.kit / "casa.json").write_text(json.dumps(dados), encoding="utf-8")
+            self.assertEqual(rodar(self.kit, "gerar.py")[0], 0)
+            css = dict(re.findall(r"--([\w-]+):\s*(#[0-9a-fA-F]{6})", (self.kit / "site/ajuste.css").read_text(encoding="utf-8")))
+            self.assertGreaterEqual(contraste(css["cor-texto"], "#010807"), 4.5, cor)
+            self.assertGreaterEqual(contraste(css["sobre-cor"], css["cor"]), 4.5, cor)
 
     def test_pasta_de_conteudo_dentro_do_site_nao_e_apagada(self):
         meu = self.kit / "site" / "meus" / "arquivo.txt"
@@ -176,13 +215,14 @@ class Kit(unittest.TestCase):
         shutil.rmtree(self.kit / "conteudo")
         shutil.copytree(KIT / "conteudo", self.kit / "conteudo")
         self.assertEqual(rodar(self.kit, "gerar.py")[0], 0)
-        import re
         de_fora = set(re.findall(r"""(?:src|poster)\s*=\s*["'](https?:[^"']+)""", paginas(self.kit)))
         de_fora |= set(re.findall(r"url\(\s*[\"']?(https?:[^\"')]+)", (self.kit / "site/estilo.css").read_text(encoding="utf-8")))
-        js = (self.kit / "site/vitrine.js").read_text(encoding="utf-8")
+        js = "".join((self.kit / "site" / nome).read_text(encoding="utf-8") for nome in ("menu.js", "vitrine.js"))
         self.assertEqual(de_fora, set())
-        for chamada in ("fetch(", "XMLHttpRequest", "sendBeacon", "WebSocket", "localStorage", "document.cookie"):
+        for chamada in ("fetch(", "XMLHttpRequest", "sendBeacon", "WebSocket", "sessionStorage", "indexedDB", "document.cookie"):
             self.assertNotIn(chamada, js)
+        # o navegador só lembra uma coisa: se o menu está aberto ou fechado
+        self.assertEqual(js.count("localStorage"), len(re.findall(r"localStorage\.[gs]etItem\('vitrine-menu'", js)))
 
 
 if __name__ == "__main__":

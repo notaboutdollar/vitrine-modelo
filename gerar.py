@@ -31,8 +31,6 @@ CAMPOS = {"status", "motivo", "formato", "tipo", "link", "exemplo", "estilo"}
 FALTANDO = []
 
 PLAY = "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M6 4l15 8-15 8z' fill='currentColor'/></svg>"
-INFO = ("<svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='9.5' fill='none' stroke='currentColor' stroke-width='2'/>"
-        "<path d='M12 11v6M12 7.2v.3' stroke='currentColor' stroke-width='2.4' stroke-linecap='round'/></svg>")
 BUSCA = ("<svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='10.5' cy='10.5' r='6.5' fill='none' stroke='currentColor' stroke-width='2'/>"
          "<path d='M15.5 15.5L21 21' stroke='currentColor' stroke-width='2' stroke-linecap='round'/></svg>")
 XIC = "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M6 6l12 12M18 6L6 18' stroke='currentColor' stroke-width='2.2' stroke-linecap='round'/></svg>"
@@ -40,8 +38,26 @@ ESQ = ("<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M15 4l-8 8 8 8' fil
        "stroke-linecap='round' stroke-linejoin='round'/></svg>")
 DIR = ("<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M9 4l8 8-8 8' fill='none' stroke='currentColor' stroke-width='2.4' "
        "stroke-linecap='round' stroke-linejoin='round'/></svg>")
-PASTA_IC = ("<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z' "
-            "fill='none' stroke='currentColor' stroke-width='1.8' stroke-linejoin='round'/></svg>")
+
+
+def traco(d):
+    """Ícone de linha, do menu do lado."""
+    return ("<svg viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' "
+            f"stroke-linejoin='round'>{d}</svg>")
+
+
+ICONES_MENU = {
+    "inicio": traco("<path d='M4 10.5L12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15V14H9v6.5H5.5A1.5 1.5 0 0 1 4 19z'/>"),
+    "falta": traco("<circle cx='12' cy='12' r='8.5'/><path d='M12 7.2V12l3.2 2'/>"),
+    "aprovados": traco("<circle cx='12' cy='12' r='8.5'/><path d='M8.2 12.3l2.6 2.6 5-5.4'/>"),
+    "reprovados": traco("<circle cx='12' cy='12' r='8.5'/><path d='M9 9l6 6M15 9l-6 6'/>"),
+    "postados": traco("<path d='M20.5 3.5L10.5 13.5M20.5 3.5l-6 17-4-7-7-4z'/>"),
+    "estilos": traco("<path d='M12 3.5l8.5 4.6L12 12.7 3.5 8.1zM3.5 12.2l8.5 4.6 8.5-4.6M3.5 16.2l8.5 4.6 8.5-4.6'/>"),
+    "referencias": traco("<path d='M6.5 4h11A1.5 1.5 0 0 1 19 5.5V20.5l-7-4.7-7 4.7V5.5A1.5 1.5 0 0 1 6.5 4z'/>"),
+    "tudo": traco("<path d='M3.5 7A1.5 1.5 0 0 1 5 5.5h4.3l2 2.2H19a1.5 1.5 0 0 1 1.5 1.5V17.5A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z'/>"),
+    "lado": traco("<rect x='3.5' y='4.5' width='17' height='15' rx='2.5'/><path d='M9.5 4.5v15'/>"),
+    "abre": traco("<path d='M5 12h.01M12 12h.01M19 12h.01' stroke-width='3'/>"),
+}
 
 
 def esc(s):
@@ -218,6 +234,23 @@ def url_de(arquivo, pagina):
 
 def cor_valida(cor):
     return bool(re.fullmatch(r"#[0-9a-fA-F]{6}", cor or ""))
+
+
+def luz(cor):
+    """Claridade da cor, de 0 a 1, na conta que as regras de contraste da web usam."""
+    partes = [int(cor[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    r, g, b = (c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4 for c in partes)
+    return .2126 * r + .7152 * g + .0722 * b
+
+
+def ajuste_css(cor):
+    """A cor do casa.json, com o que precisa pra dar pra ler: a letra em cima dela e ela como letra no fundo escuro."""
+    texto, branco = cor, 0
+    while (luz(texto) + .05) / .0525 < 4.5:   # cor escura demais pra letra: clareia aos poucos
+        branco += .1
+        texto = "#" + "".join(f"{round(int(cor[i:i + 2], 16) * (1 - branco) + 255 * branco):02x}" for i in (1, 3, 5))
+    sobre = "#030808" if luz(cor) > .18 else "#ffffff"
+    return f":root {{\n  --cor: {cor};\n  --cor-texto: {texto};\n  --sobre-cor: {sobre};\n}}\n"
 
 
 def casa():
@@ -445,49 +478,51 @@ def card(p, forma, pagina, busca):
         attrs += f" data-video='{esc(url_de(p['video'], pagina))}'"
     linha = [data_br(p["atualizado"]), p.get("formato") or ""]
     return (f"<a class='card {forma}' href='p/{p['id']}.html'{attrs}>"
-            f"<div class='thumb'>{capa_html(src, p['formato'])}<span class='selo'>{chip(p)}</span>"
-            f"<div class='rodape'><div class='t'>{esc(p['titulo'])}</div></div></div>"
+            f"<div class='thumb'>{capa_html(src, p['formato'])}</div><span class='selo'>{chip(p)}</span>"
+            f"<div class='rodape'><div class='t'>{esc(p['titulo'])}</div></div>"
             f"<div class='info' hidden><div class='linha'>{chip(p)}{spans(linha)}</div></div></a>")
 
 
-def fileira(titulo, pecas, forma, pagina, id_=None):
+def trilho(itens):
+    """A lista que rola de lado, com as setas. Dentro de uma pasta de situação o estilo.css vira ela numa grade."""
+    return (f"<div class='fil-corpo'><button class='seta esq' type='button' aria-label='anteriores' hidden>{ESQ}</button>"
+            f"<div class='trilho'>{''.join(itens)}</div>"
+            f"<button class='seta dir' type='button' aria-label='próximos'>{DIR}</button></div>")
+
+
+def busca_de(p):
+    return dobrar(" ".join([p["titulo"], p.get("formato") or "", p.get("estilo") or "", p["pasta"].name]))
+
+
+def fileira(titulo, pecas, pagina, id_=None):
     if not pecas:
         return ""
     idh = f" id='{id_}'" if id_ else ""
-    cards = "".join(card(p, forma, pagina, dobrar(" ".join([p["titulo"], p.get("formato") or "", p.get("estilo") or "", p["pasta"].name]))) for p in pecas)
-    return (f"<section class='fileira'{idh}><div class='fil-cab'><h2>{esc(titulo)}<span class='conta'>{len(pecas)}</span></h2>"
-            f"<div class='paginas' aria-hidden='true'></div></div>"
-            f"<div class='fil-corpo'><button class='seta esq' type='button' aria-label='anteriores' hidden>{ESQ}</button>"
-            f"<div class='trilho'>{cards}</div>"
-            f"<button class='seta dir' type='button' aria-label='próximos'>{DIR}</button></div></section>")
+    return (f"<section class='fileira'{idh}><div class='fil-cab'><h3>{esc(titulo)}<span class='conta'>{len(pecas)}</span></h3>"
+            f"<div class='paginas' aria-hidden='true'></div></div>{trilho(card(p, 'c45', pagina, busca_de(p)) for p in pecas)}</section>")
 
 
-def item_sit(p, pagina):
-    forma = "c916" if p["tipo"] == "video" else "c45"
-    motivo = f"<p class='motivo'>{esc(p['motivo'] or 'Sem motivo escrito.')}</p>" if p["status"] == "reprovado" else ""
-    return f"<div class='item {forma}'>{card(p, forma, pagina, dobrar(p['titulo'] + ' ' + p['pasta'].name))}{motivo}</div>"
-
-
-def fila_sit(nome, tipo, pecas, pagina):
-    forma = "c916" if tipo == "video" else "c45"
-    lst = [p for p in pecas if p["tipo"] == tipo]
-    corpo = "".join(item_sit(p, pagina) for p in lst)
-    return (f"<section class='fileira sub' data-tipo='{tipo}'{' hidden' if not lst else ''}>"
-            f"<div class='fil-cab'><h3>{nome}<span class='conta'>{len(lst)}</span></h3><div class='paginas' aria-hidden='true'></div></div>"
-            f"<div class='fil-corpo'><button class='seta esq' type='button' aria-label='anteriores' hidden>{ESQ}</button>"
-            f"<div class='trilho'>{corpo}</div>"
-            f"<button class='seta dir' type='button' aria-label='próximos'>{DIR}</button></div></section>")
-
-
-def dentro(id_, titulo, sobre, corpo, classe, aberta=False):
-    return (f"<section class='dentro {classe}' id='{id_}'{'' if aberta else ' hidden'}>"
+def dentro(id_, titulo, sobre, corpo):
+    """Uma pasta do menu. Só uma fica aberta por vez; no Início aparecem as quatro de situação, uma embaixo da outra."""
+    return (f"<section class='dentro geral' id='{id_}' hidden>"
             f"<div class='dentro-cab'><h2>{esc(titulo)}</h2><p>{esc(sobre)}</p></div>{corpo}</section>")
 
 
-def bloco_sit(id_, titulo, sobre, pecas, vazio, pagina, aberta=False):
-    filas = fila_sit("Carrosséis", "carrossel", pecas, pagina) + fila_sit("Vídeos", "video", pecas, pagina)
-    classe = "sit" if pecas else "sit sem-nada"
-    return dentro(id_, titulo, sobre, f"{filas}<p class='fil-vazia'>{esc(vazio)}</p>", classe, aberta)
+def bloco_sit(id_, titulo, sobre, pecas, vazio, pagina):
+    """Pasta por situação. No Início é uma fileira, com o título levando pra pasta; aberta, é uma grade com filtro por tipo."""
+    def item(p):
+        motivo = f"<p class='motivo'>{esc(p['motivo'] or 'Sem motivo escrito.')}</p>" if p["status"] == "reprovado" else ""
+        return f"<div class='item' data-tipo='{p['tipo']}'>{card(p, 'c45', pagina, busca_de(p))}{motivo}</div>"
+
+    def filtro(tipo, nome, n):
+        return (f"<button type='button' data-filtro='{tipo}' aria-pressed='{'false' if tipo else 'true'}'{'' if n else ' hidden'}>"
+                f"{nome} <span>{n}</span></button>")
+    filtros = filtro("", "Todos", len(pecas)) + "".join(
+        filtro(t, nome, sum(p["tipo"] == t for p in pecas)) for t, nome in (("video", "Vídeos"), ("carrossel", "Carrosséis")))
+    return (f"<section class='dentro sit{'' if pecas else ' sem-nada'}' id='{id_}'><div class='dentro-cab'>"
+            f"<h2><a href='#{id_}' data-pasta='{id_}'>{esc(titulo)}{DIR}</a></h2><p>{esc(sobre)}</p></div>"
+            f"<div class='tipos' role='group' aria-label='Mostrar só'>{filtros}</div>"
+            f"<div class='fileira'>{trilho(map(item, pecas))}</div><p class='fil-vazia'>{esc(vazio)}</p></section>")
 
 
 def grade_estilos(estilos, pagina):
@@ -507,26 +542,37 @@ def grade_estilos(estilos, pagina):
     return html_g
 
 
-def billboard(p, pagina):
-    capa = url_de(p["capa"], pagina)
-    if p["tipo"] == "carrossel":
-        slides = slides_de(p["principal"])
-        mos = (slides * 12)[:12]
-        fundo = "<div class='bb-mosaico' aria-hidden='true'>" + "".join(f"<img src='{esc(url_de(f, pagina))}' alt=''>" for f in mos) + "</div>"
-        grupo, acao = slides, "Ver slides"
-    else:
-        fundo = f"<img class='bb-poster' src='{esc(capa)}' alt=''>"
-        grupo = [next((f for v in p["versoes"] for f in v["videos"]), None)] if p["tipo"] == "video" else [p.get("video")]
-        grupo = [f for f in grupo if f]
-        acao = "Assistir" if grupo else "Ver"
-    sin = f"<p class='bb-sinopse'>{esc(p['sinopse'])}</p>" if p.get("sinopse") else ""
-    links = "".join(f"<a data-grupo='bb' href='{esc(url_de(f, pagina))}'></a>" for f in grupo)
-    botao = f"<button class='btn branco' type='button' data-abre-grupo='bb'>{PLAY}{acao}</button>" if grupo else ""
-    return (f"<section class='billboard {p['tipo']}' id='inicio'><img class='bb-borrado' src='{esc(capa)}' alt=''>{fundo}"
-            f"<div class='bb-escuro'></div><div class='bb-txt'><div class='bb-capa-cel'><img src='{esc(capa)}' alt=''></div>"
-            f"<h1>{esc(p['titulo'])}</h1><div class='linha bb-linha'>{chip(p)}{spans([data_br(p['atualizado']), p.get('formato')])}</div>{sin}"
-            f"<div class='botoes'>{botao}<a class='btn cinza' href='p/{p['id']}.html' data-id='{p['id']}'>{INFO}Mais informações</a></div></div>"
-            f"<div hidden>{links}</div></section>")
+def mural(pecas, falta, pagina):
+    """A abertura do Início: as suas capas inclinadas no fundo e quantas peças esperam o ok.
+    Referência é de outra pessoa: não entra aqui."""
+    capas = [p["capa"] for p in pecas if p.get("capa")]
+    outros = [f for p in pecas if p["tipo"] == "carrossel" for f in slides_de(p["principal"])[1:]]
+    fotos = list(dict.fromkeys(url_de(f, pagina) for f in capas + outros))[:24]   # mais que isso pesa pra abrir
+    if not fotos:
+        return ""
+    linhas, cada = 5, 11
+    # o passo 7 espalha as peças: a mesma capa não cai perto dela mesma
+    fila = [fotos[(n * 7 + n // len(fotos)) % len(fotos)] if len(fotos) % 7 else fotos[n % len(fotos)] for n in range(linhas * cada)]
+    parede = "".join("<div>" + "".join(f"<img src='{esc(u)}' alt='' decoding='async'>" for u in fila[i * cada:(i + 1) * cada]) + "</div>"
+                     for i in range(linhas))
+    espera = f"{plural(falta, 'peça esperando', 'peças esperando')} o seu ok." if falta else "Nada esperando o seu ok."
+    return (f"<section class='mural' aria-label='Abertura'><div class='mural-parede' aria-hidden='true'>{parede}</div>"
+            "<div class='mural-txt'><p class='mural-t'>Vídeos, carrosséis e muito mais, num lugar só</p>"
+            f"<p class='mural-n'>{espera}</p><a class='btn ouro' href='#falta' data-pasta='falta'>Ver o que falta{DIR}</a></div>"
+            "<div class='mural-curva' aria-hidden='true'></div></section>")
+
+
+def menu_lado(pastas):
+    """O menu do lado, que abre com os nomes ou fecha só com os ícones (no celular, a barra de baixo: o que não cabe fica em "Mais")."""
+    def link(i, nome, n=None):
+        conta = "" if n is None else f"<span class='pasta-n'>{n}</span>"
+        qual = "data-inicio" if i == "inicio" else f"data-pasta='{i}'"
+        return f"<a class='{'ini' if n is None else 'pasta'}' href='#{i}' {qual} title='{nome}'><i>{ICONES_MENU[i]}{conta}</i><b>{nome}</b></a>"
+    links = [link(i, nome, n) for i, nome, n, _ in pastas]
+    return ("<nav class='nav' aria-label='Pastas'><button class='abre-lado' type='button' aria-expanded='false' aria-label='Abrir o menu' title='Abrir o menu'>"
+            f"<i>{ICONES_MENU['lado']}</i><b>Fechar menu</b></button>{link('inicio', 'Início')}{''.join(links[:3])}"
+            f"<button class='abre-mais' type='button' aria-expanded='false'><i>{ICONES_MENU['abre']}</i><b>Mais</b></button>"
+            f"<div class='nav-mais'>{''.join(links[3:])}</div></nav>")
 
 
 def casca(cfg, titulo, corpo, home, pagina):
@@ -540,14 +586,14 @@ def casca(cfg, titulo, corpo, home, pagina):
         miolo = (f"<header class='topo solido'>{logo}<a class='voltar' href='../index.html'>← vitrine</a></header>"
                  f"<div class='fora' data-fechar></div><article class='painel'>"
                  f"<a class='fechar' href='../index.html' data-fechar aria-label='fechar'>{XIC}</a>{corpo}</article>")
-    extra = "" if home else "<script>if (window.self !== window.top && /[?&]janela\\b/.test(location.search)) document.documentElement.classList.add('embutido');</script>\n"
+    extra = "<script src='menu.js'></script>\n" if home else "<script>if (window.self !== window.top && /[?&]janela\\b/.test(location.search)) document.documentElement.classList.add('embutido');</script>\n"
     return f"""<!doctype html>
 <html lang="pt-br"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 {extra}<title>{esc(titulo)}</title>
 <link rel="stylesheet" href="{css}"><link rel="stylesheet" href="{ajuste}"></head>
-<body class="{'home' if home else 'det'}">
+<body class="{'home vista-inicio' if home else 'det'}">
 {miolo}
 <script src="{js}"></script>
 </body></html>"""
@@ -588,7 +634,7 @@ def sobre(linhas):
 
 def botao_pasta(pasta, pagina):
     return (f"<a class='btn redondo' href='{esc(url_de(pasta, pagina))}' title='abrir a pasta' "
-            f"aria-label='abrir a pasta'>{PASTA_IC}</a>")
+            "aria-label='abrir a pasta'>" + ICONES_MENU["tudo"] + "</a>")
 
 
 def grade_slides(versao, pagina, base):
@@ -619,7 +665,7 @@ def hidden_grupo(nome, arquivos, pagina):
     return "<div hidden>" + "".join(f"<a data-grupo='{nome}' href='{esc(url_de(f, pagina))}'></a>" for f in arquivos) + "</div>"
 
 
-def pagina_carrossel(p, cfg, todos):
+def pagina_carrossel(p, cfg):
     pagina = SITE / "p" / f"{p['id']}.html"
     principal = p["principal"]
     slides = slides_de(principal)
@@ -648,9 +694,6 @@ def pagina_carrossel(p, cfg, todos):
         textos.append(doc(f.name, md_html(corpo_md(ler(f))) or "<p class='mut'>Arquivo vazio.</p>"))
     if textos:
         h.append(sec("Roteiro e legendas", "<div class='faq'>" + "".join(textos) + "</div>"))
-    outros = [x for x in todos if x is not p]
-    if outros:
-        h.append(sec("Mais carrosséis", "<div class='minis'>" + "".join(mini(x, pagina) for x in outros) + "</div>"))
     h.append(sobre([
         ("Pasta", f"<code>{esc(p['pasta'].name)}</code>"),
         ("Status", esc(p["fonte"]) if p["fonte"] else "sem a linha Status: no roteiro.md"),
@@ -659,14 +702,6 @@ def pagina_carrossel(p, cfg, todos):
     ]))
     h.append(hidden_grupo("ver", slides, pagina))
     return casca(cfg, f"{p['titulo']} · vitrine", "\n".join(h), False, pagina)
-
-
-def mini(p, pagina):
-    src = url_de(p["capa"], pagina) if p.get("capa") else ""
-    forma = "c916" if p["tipo"] == "video" else "c45"
-    return (f"<a class='mini' href='{p['id']}.html' data-peca='{p['id']}'><div class='thumb {forma}'>{capa_html(src, p['formato'])}</div>"
-            f"<div class='mini-txt'><div class='t'>{esc(p['titulo'])}</div>"
-            f"<div class='linha'>{chip(p)}{spans([data_br(p['atualizado'])])}</div></div></a>")
 
 
 def srt_html(texto):
@@ -700,7 +735,7 @@ def coluna_video(v, pagina):
     return "".join(col) + "</div>"
 
 
-def pagina_video(p, cfg, todos):
+def pagina_video(p, cfg):
     pagina = SITE / "p" / f"{p['id']}.html"
     primeiro = next((f for v in p["versoes"] for f in v["videos"]), None)
     botao = f"<button class='btn branco' type='button' data-abre-grupo='ver'>{PLAY}Assistir</button>" if primeiro else ""
@@ -714,9 +749,6 @@ def pagina_video(p, cfg, todos):
         h.append(sec("Versões lado a lado", "<div class='vazio'>faltando: nenhum arquivo de versão</div>"))
     if p["corpo"]:
         h.append(sec("Ficha", "<div class='faq'>" + doc("ficha.md", md_html(p["corpo"]), True) + "</div>"))
-    outros = [x for x in todos if x is not p]
-    if outros:
-        h.append(sec("Mais vídeos", "<div class='minis'>" + "".join(mini(x, pagina) for x in outros) + "</div>"))
     h.append(sobre([
         ("Pasta", f"<code>{esc(p['pasta'].name)}</code>"),
         ("Status", esc(p["fonte"]) if p["fonte"] else "sem a linha Status: na ficha.md"),
@@ -727,7 +759,7 @@ def pagina_video(p, cfg, todos):
     return casca(cfg, f"{p['titulo']} · vitrine", "\n".join(h), False, pagina)
 
 
-def pagina_estilo(e, cfg, estilos):
+def pagina_estilo(e, cfg):
     pagina = SITE / "p" / f"{e['id']}.html"
     fundo = ""
     if e.get("capa"):
@@ -741,9 +773,6 @@ def pagina_estilo(e, cfg, estilos):
          info_det(e, [("Tipo", esc(e["formato"])), ("Exemplo", exemplo),
                       ("Arquivo", f"<code>{esc(e['arquivo'].name)}</code>")])]
     h.append(sec("O que é", f"<div class='md'>{md_html(e['corpo']) or '<p class=mut>Sem descrição no arquivo.</p>'}</div>"))
-    outros = [x for x in estilos if x is not e]
-    if outros:
-        h.append(sec("Outros estilos", "<div class='minis'>" + "".join(mini_estilo(x, pagina) for x in outros) + "</div>"))
     h.append(sobre([
         ("Status", esc(e["fonte"]) if e["fonte"] else "sem a linha Status: no arquivo do estilo"),
         ("Nome", "o título do arquivo. Sem título, o site usa o nome do arquivo."),
@@ -751,14 +780,7 @@ def pagina_estilo(e, cfg, estilos):
     return casca(cfg, f"{e['titulo']} · vitrine", "\n".join(h), False, pagina)
 
 
-def mini_estilo(e, pagina):
-    src = url_de(e["capa"], pagina) if e.get("capa") else ""
-    forma = "c45" if e["de"] == "carrossel" else "c916"
-    return (f"<a class='mini' href='{e['id']}.html' data-peca='{e['id']}'><div class='thumb {forma}'>{capa_html(src, e['formato'])}</div>"
-            f"<div class='mini-txt'><div class='t'>{esc(e['titulo'])}</div><div class='linha'>{chip(e)}</div></div></a>")
-
-
-def pagina_ref(r, cfg, refs):
+def pagina_ref(r, cfg):
     pagina = SITE / "p" / f"{r['id']}.html"
     botao = f"<a class='btn branco' href='{esc(r['link'])}' target='_blank' rel='noopener noreferrer'>Ver o post original</a>" if r["link"] else ""
     h = [topo_det(r, pagina, fundo_poster(r, pagina), botao + botao_pasta(r["pasta"], pagina)),
@@ -767,9 +789,6 @@ def pagina_ref(r, cfg, refs):
         h.append(sec("Vídeo", f"<video class='vert' controls preload='metadata' src='{esc(url_de(r['video'], pagina))}'></video>"))
     if r["corpo"]:
         h.append(sec("Ficha", f"<div class='md'>{md_html(r['corpo'])}</div>"))
-    outros = [x for x in refs if x is not r]
-    if outros:
-        h.append(sec("Mais referências", "<div class='minis'>" + "".join(mini(x, pagina) for x in outros) + "</div>"))
     h.append(sobre([
         ("Pasta", f"<code>{esc(r['pasta'].name)}</code>"),
         ("Link", "a linha Link: da ficha" if r["link"] else "sem a linha Link:"),
@@ -777,62 +796,50 @@ def pagina_ref(r, cfg, refs):
     return casca(cfg, f"{r['titulo']} · vitrine", "\n".join(h), False, pagina)
 
 
-def resumo(lst, um, varios):
-    return plural(len(lst), um, varios) if lst else ""
-
-
 def home(cfg, carrosseis, videos, estilos, refs):
     pagina = SITE / "index.html"
     pecas = carrosseis + videos
-    com_capa = [p for p in pecas if p.get("capa")]   # referência é de outra pessoa: não vai pro destaque
-    bb = max(com_capa, key=lambda p: p["atualizado"]) if com_capa else None
     sit = {s: [p for p in pecas if situacao(p) == s] for s in ("falta", "aprovados", "reprovados", "postados")}
     por_formato = {}
     for p in carrosseis:
         por_formato.setdefault(p["formato"], []).append(p)
-    tudo = []
-    for formato, lst in sorted(por_formato.items(), key=lambda kv: -len(kv[1])):
-        tudo.append(fileira(f"Carrossel · {formato}", lst, "c45", pagina))
-    tudo.append(fileira("Vídeos", videos, "c916", pagina, "videos"))
+    tudo = "".join(fileira(f"Carrossel · {formato}", lst, pagina) for formato, lst in sorted(por_formato.items(), key=lambda kv: -len(kv[1])))
+    tudo += fileira("Vídeos", videos, pagina, "videos")
 
+    def vazia(frase):
+        return f"<p class='fil-nada'>{frase}</p>"
+
+    # as pastas: id, nome no menu, quantas, o conteúdo
     pastas = [
-        ("falta", "Falta o seu ok", "Falta o ok", len(sit["falta"]), bloco_sit(
-            "falta", "Falta o seu ok", "Ainda sem o seu ok, ou marcado como rascunho no arquivo.", sit["falta"],
-            "Nada esperando o seu ok.", pagina, True)),
-        ("aprovados", "Aprovados", "Aprovados", len(sit["aprovados"]), bloco_sit(
-            "aprovados", "Aprovados", "A linha Status: aprovado está no arquivo.", sit["aprovados"],
-            "Nada aprovado ainda.", pagina)),
-        ("reprovados", "Reprovados", "Reprovados", len(sit["reprovados"]), bloco_sit(
-            "reprovados", "Reprovados", "A linha Status: reprovado está no arquivo, com o motivo ao lado.", sit["reprovados"],
-            "Nada reprovado.", pagina)),
-        ("postados", "Postados", "Postados", len(sit["postados"]), bloco_sit(
-            "postados", "Já postados", "A linha Status: postado está no arquivo.", sit["postados"],
-            "Nada marcado como postado.", pagina)),
-        ("estilos", "Estilos", "Estilos", len(estilos), dentro(
+        ("falta", "Falta o ok", len(sit["falta"]), bloco_sit(
+            "falta", "Falta o seu ok", "Ainda sem o seu ok, ou marcado como rascunho no arquivo.", sit["falta"], "Nada esperando o seu ok.", pagina)),
+        ("aprovados", "Aprovados", len(sit["aprovados"]), bloco_sit(
+            "aprovados", "Aprovados", "A linha Status: aprovado está no arquivo.", sit["aprovados"], "Nada aprovado ainda.", pagina)),
+        ("reprovados", "Reprovados", len(sit["reprovados"]), bloco_sit(
+            "reprovados", "Reprovados", "A linha Status: reprovado está no arquivo, com o motivo.", sit["reprovados"], "Nada reprovado.", pagina)),
+        ("postados", "Postados", len(sit["postados"]), bloco_sit(
+            "postados", "Já postados", "A linha Status: postado está no arquivo.", sit["postados"], "Nada marcado como postado.", pagina)),
+        ("estilos", "Estilos", len(estilos), dentro(
             "estilos", "Estilos", "O nome sai do título do arquivo. Aprovado, pode usar. Reprovado, não entra em peça nova.",
-            grade_estilos(estilos, pagina) or "<p class='fil-vazia'>Nenhum estilo na pasta.</p>", "geral")),
-        ("referencias", "Referências", "Referências", len(refs), dentro(
+            grade_estilos(estilos, pagina) or vazia("Nenhum estilo na pasta."))),
+        ("referencias", "Referências", len(refs), dentro(
             "referencias", "Referências", "O que foi guardado pra aprender. Não é peça pra aprovar.",
-            fileira("Referências", refs, "c45", pagina) or "<p class='fil-vazia'>Nenhuma referência na pasta.</p>", "geral")),
-        ("tudo", "Tudo por tipo", "Tudo", len(pecas), dentro(
-            "tudo", "Tudo por tipo", "Todas as peças, em qualquer status.", "".join(tudo) or "<p class='fil-vazia'>Nenhuma peça na pasta.</p>", "geral")),
+            fileira("Posts guardados", refs, pagina) or vazia("Nenhuma referência na pasta."))),
+        ("tudo", "Tudo", len(pecas), dentro(
+            "tudo", "Tudo por tipo", "Todas as peças, em qualquer status.", tudo or vazia("Nenhuma peça na pasta."))),
     ]
-    corpo = [billboard(bb, pagina) if bb else ""]
-    corpo.append(f"<main class='fileiras{'' if bb else ' sem-bb'}'>")
-    corpo.append("<div class='pastas'>" + "".join(
-        f"<a class='pasta{' aberta' if i == 'falta' else ''}' href='#{i}' data-pasta='{i}'{' aria-current=true' if i == 'falta' else ''}>"
-        f"<span class='pasta-n'>{n}</span><b>{esc(curto)}</b></a>"
-        for i, _, curto, n, _ in pastas) + "</div>")
-    corpo += [c for *_, c in pastas]
-    corpo.append("<p class='nada' hidden>Nada encontrado com esse termo.</p></main>")
-    corpo.append("<footer class='rodape-site'><p>O status sai da linha Status: do arquivo. Sem essa linha, o card mostra sem status.</p>"
-                 f"<p>Gerado em {datetime.now():%d/%m/%Y %H:%M}. Abre no seu computador. Troque o exemplo em conteudo/ pelos seus arquivos.</p></footer>")
-    nav = ("<a href='#inicio' data-inicio>Início</a>" if bb else "") + "".join(
-        f"<a href='#{i}' data-pasta='{i}'>{curto}</a>" for i, _, curto, *_ in pastas)
-    miolo = (f"<header class='topo'><a class='logo' href='index.html'>{esc(cfg['nome'])}<span>{esc(cfg['selo'])}</span></a>"
-             f"<nav class='nav'>{nav}</nav><label class='busca'>{BUSCA}<input type='search' placeholder='Buscar' aria-label='Buscar'></label></header>"
-             + "\n".join(corpo))
-    return casca(cfg, f"vitrine · {cfg['nome']}", miolo, True, pagina)
+    miolo = [
+        f"<header class='topo'><a class='logo' href='index.html'>{esc(cfg['nome'])}<span>{esc(cfg['selo'])}</span></a>"
+        f"<label class='busca'>{BUSCA}<input type='search' placeholder='Buscar peça ou formato' aria-label='Buscar na vitrine'></label></header>",
+        menu_lado(pastas),
+        f"<main class='fileiras'><h1 class='so-leitor'>Vitrine: {esc(cfg['nome'])}</h1>",
+        mural(pecas, len(sit["falta"]), pagina),
+        *[c for *_, c in pastas],
+        "<p class='nada' hidden>Nada encontrado com esse termo.</p></main>",
+        "<footer class='rodape-site'><p>O status sai da linha Status: do arquivo. Sem essa linha, o cartão mostra sem status.</p>"
+        f"<p>Gerado em {datetime.now():%d/%m/%Y %H:%M}. Abre no seu computador. Troque o exemplo em conteudo/ pelos seus arquivos.</p></footer>",
+    ]
+    return casca(cfg, f"vitrine · {cfg['nome']}", "\n".join(miolo), True, pagina)
 
 
 def escrever(p, texto):
@@ -873,17 +880,17 @@ def main():
         return 1
 
     for p in carrosseis:
-        escrever(SITE / "p" / f"{p['id']}.html", pagina_carrossel(p, cfg, carrosseis))
+        escrever(SITE / "p" / f"{p['id']}.html", pagina_carrossel(p, cfg))
     for p in videos:
-        escrever(SITE / "p" / f"{p['id']}.html", pagina_video(p, cfg, videos))
+        escrever(SITE / "p" / f"{p['id']}.html", pagina_video(p, cfg))
     for e in estilos:
-        escrever(SITE / "p" / f"{e['id']}.html", pagina_estilo(e, cfg, estilos))
+        escrever(SITE / "p" / f"{e['id']}.html", pagina_estilo(e, cfg))
     for r in refs:
-        escrever(SITE / "p" / f"{r['id']}.html", pagina_ref(r, cfg, refs))
+        escrever(SITE / "p" / f"{r['id']}.html", pagina_ref(r, cfg))
     escrever(SITE / "index.html", home(cfg, carrosseis, videos, estilos, refs))
-    escrever(SITE / "ajuste.css", f":root {{\n  --verde: {cfg['cor']};\n  --acento: {cfg['cor']};\n}}\n")
-    shutil.copyfile(RAIZ / "motor" / "estilo.css", NOVO / "estilo.css")
-    shutil.copyfile(RAIZ / "motor" / "vitrine.js", NOVO / "vitrine.js")
+    escrever(SITE / "ajuste.css", ajuste_css(cfg["cor"]))
+    for nome in ("estilo.css", "menu.js", "vitrine.js"):
+        shutil.copyfile(RAIZ / "motor" / nome, NOVO / nome)
     shutil.copytree(RAIZ / "motor" / "marca", NOVO / "marca")
     if SITE.exists():
         shutil.rmtree(SITE)

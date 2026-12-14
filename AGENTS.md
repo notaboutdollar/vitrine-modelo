@@ -1,8 +1,8 @@
 # Vitrine: o que uma IA faz com este kit
 
-Este repositório é um site escuro, em fileiras, no jeito de uma prateleira de séries. A pessoa vê carrosséis, vídeos, estilos e referências, e marca o que aprovou. O exemplo dentro de `conteudo/` é fictício. Não é de ninguém.
+Este repositório é um site escuro, com menu do lado e capas em fileiras, no jeito de uma prateleira de séries. A pessoa vê carrosséis, vídeos, estilos e referências, e marca o que aprovou. O exemplo dentro de `conteudo/` é fictício. Não é de ninguém.
 
-Quem pediu o site manda. Você monta o site dela. Não inventa peça, não posta, não cria conta e não dá nota no trabalho dela. O texto pra pessoa, sem jargão, está em `docs/PASSO-A-PASSO.md`. Mande ela pra esse arquivo. O vídeo do mesmo caminho está em `docs/como-funciona.mp4`.
+Quem pediu o site manda. Você monta o site dela. Não inventa peça, não posta, não cria conta e não dá nota no trabalho dela. O texto pra pessoa, sem jargão, está em `docs/PASSO-A-PASSO.md`. Mande ela pra esse arquivo. O vídeo do mesmo caminho está em `docs/como-funciona.mp4`, com o visual antigo da tela.
 
 ## Antes de editar
 
@@ -84,7 +84,7 @@ Regras de status, sem exceção:
 - A data do card é a da última mudança no arquivo. Não invente data.
 - Arquivo que devia existir e não existe aparece como **faltando**. Não crie um substituto calado.
 
-Quando a pessoa disser que aprovou ou reprovou, escreva a linha no arquivo dela e gere de novo. O botão não grava sozinho: este kit abre direto do arquivo, sem servidor.
+Quando a pessoa disser que aprovou ou reprovou, escreva a linha no arquivo dela e gere de novo. A tela não tem botão que grave isso: este kit abre direto do arquivo, sem servidor.
 
 ## Como gerar
 

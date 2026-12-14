@@ -1,4 +1,4 @@
-/* Comportamento da vitrine: fileiras, busca, janela e visor. Sem servidor e sem gravar resposta. */
+/* Comportamento da vitrine: menu do lado, pastas, busca, prévia, janela e visor. Sem servidor e sem gravar resposta. */
 (function () {
   'use strict';
   var H = document.documentElement;
@@ -174,7 +174,7 @@
     try { return decodeURIComponent(h); } catch (e) { return h; }
   }
 
-  var aberta = null, buscando = false;
+  var aberta = null, buscando = false, filtro = '';   /* 'inicio' mostra as quatro pastas de situação, uma embaixo da outra */
 
   function pastaDoHash() {
     var el = hash() && document.getElementById(hash()), d = el && el.closest('.dentro');
@@ -183,28 +183,64 @@
 
   function abrirPasta(id) {
     aberta = id;
+    filtro = '';
     mostrarPastas();
-    if (HOME) aoRolar();
+    fecharMais();
   }
 
+  /* na busca, as pastas somem e ficam as fileiras que têm tudo */
   function mostrarPastas() {
+    var inicio = !buscando && aberta === 'inicio';
+    document.body.classList.toggle('vista-inicio', inicio);
+    document.querySelectorAll('.sit').forEach(filtrar);
     document.querySelectorAll('.dentro').forEach(function (s) {
-      s.hidden = buscando ? !s.classList.contains('geral') : s.id !== aberta;
+      s.hidden = buscando ? !s.classList.contains('geral') : inicio ? !s.classList.contains('sit') : s.id !== aberta;
       if (!s.hidden) s.querySelectorAll('.fileira').forEach(function (f) { if (f._atualizar) f._atualizar(); });
     });
-    document.querySelectorAll('.pasta').forEach(function (a) {
-      var sim = a.getAttribute('data-pasta') === aberta;
-      a.classList.toggle('aberta', sim);
-      if (sim) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    document.querySelectorAll('.nav a').forEach(function (a) {
+      var sim = !buscando && a.getAttribute('href') === '#' + aberta;
+      a.classList.toggle('ativo', sim);
+      if (sim) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
+    document.querySelector('.abre-mais').classList.toggle('ativo', !!document.querySelector('.nav-mais .ativo'));
   }
 
   function irPraPasta(id) {
     limparBusca();
-    if (hash() !== id) history.pushState(null, '', '#' + id);
+    if ((hash() || 'inicio') !== id) history.pushState(null, '', id === 'inicio' ? location.pathname + location.search : '#' + id);
     abrirPasta(id);
-    var el = document.getElementById(id);
-    if (el) el.scrollIntoView();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  /* dentro da pasta, os botões de tipo mostram só vídeo, só carrossel... Se o tipo escolhido esvazia, volta pra todos */
+  function filtrar(sec) {
+    var lst = [].slice.call(sec.querySelectorAll('.item')), tem = {};
+    lst.forEach(function (el) { var t = el.getAttribute('data-tipo'); tem[t] = (tem[t] || 0) + 1; });
+    if (sec.id === aberta && filtro && !tem[filtro]) filtro = '';
+    var vale = sec.id === aberta ? filtro : '';
+    lst.forEach(function (el) { el.hidden = !!vale && el.getAttribute('data-tipo') !== vale; });
+    sec.querySelectorAll('[data-filtro]').forEach(function (b) {
+      var t = b.getAttribute('data-filtro'), n = t ? tem[t] || 0 : lst.length;
+      b.hidden = !n;
+      b.querySelector('span').textContent = n;
+      b.setAttribute('aria-pressed', t === vale ? 'true' : 'false');
+    });
+  }
+
+  /* celular: o que não cabe na barra de baixo */
+  function abrirMais(sim) {
+    document.querySelector('.nav').classList.toggle('com-mais', sim);
+    document.querySelector('.abre-mais').setAttribute('aria-expanded', sim ? 'true' : 'false');
+  }
+  function fecharMais() { abrirMais(false); }
+
+  /* menu do lado: aberto com os nomes, ou fechado só com os ícones pra sobrar espaço. O menu.js lê a escolha na próxima visita */
+  function menuLado(sim) {
+    var b = document.querySelector('.abre-lado'), txt = sim ? 'Fechar o menu' : 'Abrir o menu';
+    document.documentElement.classList.toggle('menu-aberto', sim);
+    b.setAttribute('aria-expanded', sim ? 'true' : 'false');
+    b.setAttribute('aria-label', txt);
+    b.title = txt;
   }
 
   function pedirAoPai(msg) { window.parent.postMessage(msg, '*'); }
@@ -232,7 +268,7 @@
       return;
     }
     if (janela && !janela.hidden) esconderJanela();
-    var p = pastaDoHash() || 'falta';
+    var p = pastaDoHash() || 'inicio';
     if (p !== aberta) abrirPasta(p);
   }
 
@@ -257,7 +293,19 @@
     if (HOME) {
       var pa = t.closest('a[data-pasta]');
       if (pa) { e.preventDefault(); irPraPasta(pa.getAttribute('data-pasta')); return; }
-      if (t.closest('a[data-inicio]')) { e.preventDefault(); limparBusca(); window.scrollTo({ top: 0 }); return; }
+      if (t.closest('a[data-inicio]')) { e.preventDefault(); irPraPasta('inicio'); return; }
+      var fi = t.closest('[data-filtro]');
+      if (fi) { filtro = fi.getAttribute('data-filtro'); fecharPop(); filtrar(fi.closest('.sit')); return; }
+      if (t.closest('.abre-lado')) {
+        var abrir = !document.documentElement.classList.contains('menu-aberto');
+        document.documentElement.classList.add('menu-anda');
+        menuLado(abrir);
+        try { localStorage.setItem('vitrine-menu', abrir ? 'aberto' : 'fechado'); } catch (er) { /* sem memória: vale só agora */ }
+        setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 280);   /* as setas e as páginas das fileiras refazem a conta */
+        return;
+      }
+      var mais = t.closest('.abre-mais'), comMais = document.querySelector('.nav').classList.contains('com-mais');
+      if (mais || comMais) { abrirMais(!!mais && !comMais); if (mais) return; }
       var c = t.closest('a[data-id]');
       if (c) { e.preventDefault(); abrirJanela(c.getAttribute('data-id'), true); }
     }
@@ -273,30 +321,12 @@
     if (e.key !== 'Escape') return;
     if (EMBUTIDO) pedirAoPai({ tipo: 'fechar' });
     else if (janela && !janela.hidden) fecharJanela();
-    else fecharPop();
+    else { fecharPop(); if (HOME) fecharMais(); }
   });
 
   if (!HOME) return;
 
-  var topo = document.querySelector('.topo');
-  var nav = document.querySelector('.nav');
-  var barra = document.querySelector('.pastas');
-  var navLinks = [].slice.call(document.querySelectorAll('.nav a'));
-  var ativoAntes = null;
-
-  function aoRolar() {
-    if (!topo) return;
-    topo.classList.toggle('solido', window.scrollY > 10);
-    var noInicio = document.getElementById('inicio') && barra && barra.getBoundingClientRect().top > 200;
-    var ativo = buscando ? '' : noInicio ? 'inicio' : aberta;
-    if (ativo === ativoAntes) return;
-    ativoAntes = ativo;
-    navLinks.forEach(function (a) {
-      var sim = a.getAttribute('href') === '#' + ativo;
-      a.classList.toggle('ativo', sim);
-    });
-  }
-  window.addEventListener('scroll', function () { aoRolar(); fecharPop(); }, { passive: true });
+  window.addEventListener('scroll', fecharPop, { passive: true });
 
   function prepararFileira(sec) {
     var tr = sec.querySelector('.trilho');
@@ -333,11 +363,9 @@
   }
   document.querySelectorAll('.fileira').forEach(prepararFileira);
 
-  abrirPasta(pastaDoHash() || 'falta');
-  if (pastaDoHash()) {
-    var alvo = document.getElementById(hash());
-    if (alvo) alvo.scrollIntoView({ behavior: 'instant' });
-  }
+  menuLado(document.documentElement.classList.contains('menu-aberto'));
+  abrirPasta(pastaDoHash() || 'inicio');
+  if (pastaDoHash() && pastaDoHash() !== hash()) document.getElementById(hash()).scrollIntoView({ behavior: 'instant' });
   sincronizar();
 
   var inp = document.querySelector('.busca input');
@@ -365,7 +393,6 @@
     mostrarPastas();
     if (nada) nada.hidden = !buscando || algum;
     window.scrollTo({ top: 0, behavior: 'instant' });
-    aoRolar();
   }
 
   function limparBusca() {
@@ -409,7 +436,7 @@
     if (H.classList.contains('trava') || H.classList.contains('trava-visor')) return;
     var r = card.getBoundingClientRect();
     if (r.width === 0) return;
-    var w = Math.max(r.width * 1.5, 280);
+    var w = Math.min(Math.max(r.width * 1.1, 280), 340);
     var id = card.getAttribute('data-id');
     var titulo = card.querySelector('.rodape .t');
     var info = card.querySelector('.info');
@@ -455,7 +482,8 @@
     document.body.appendChild(el);
     var h = el.offsetHeight, sx = window.scrollX, sy = window.scrollY;
     var cx = r.left + r.width / 2 + sx, cy = r.top + r.height / 2 + sy;
-    var left = Math.min(Math.max(cx - w / 2, sx + 12), sx + document.documentElement.clientWidth - w - 12);
+    var lado = document.querySelector('.nav').getBoundingClientRect(), beira = lado.height > lado.width ? lado.right + 12 : 12;   /* não cobre o menu do lado */
+    var left = Math.min(Math.max(cx - w / 2, sx + beira), sx + document.documentElement.clientWidth - w - 12);
     var top = Math.max(cy - h / 2, sy + 76);
     el.style.left = left + 'px';
     el.style.top = top + 'px';
@@ -473,7 +501,7 @@
     document.querySelectorAll('.trilho .card').forEach(function (card) {
       card.addEventListener('mouseenter', function () {
         clearTimeout(popTimer);
-        popTimer = setTimeout(function () { abrirPop(card); }, 450);
+        popTimer = setTimeout(function () { abrirPop(card); }, 650);
       });
       card.addEventListener('mouseleave', function (e) {
         clearTimeout(popTimer);

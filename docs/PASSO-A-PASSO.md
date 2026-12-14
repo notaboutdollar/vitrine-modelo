@@ -1,8 +1,8 @@
 # Passo a passo
 
-Um site no seu computador, em fileiras, pra ver carrosséis, vídeos, estilos e referências e marcar o que você aprovou. O exemplo que vem junto é fictício. Troque pelos seus arquivos.
+Um site no seu computador, com as capas em fileiras e um menu do lado, pra ver carrosséis, vídeos, estilos e referências e marcar o que você aprovou. O exemplo que vem junto é fictício. Troque pelos seus arquivos.
 
-O vídeo deste caminho, com voz e legenda, do GitHub até o aprovado e o reprovado: [como funciona](como-funciona.mp4).
+O vídeo deste caminho, com voz e legenda, do GitHub até o aprovado e o reprovado: [como funciona](como-funciona.mp4). Ele mostra o visual antigo: os passos são os mesmos, só a tela mudou.
 
 ```mermaid
 flowchart LR
@@ -52,7 +52,7 @@ Abra `casa.json`, na pasta do kit, num editor de texto.
 |---|---|
 | `nome` | O nome grande no topo |
 | `selo` | A palavra pequena ao lado do nome |
-| `cor` | A cor dos detalhes, em código de 6 letras, como `#3dd65c` |
+| `cor` | A cor dos botões e detalhes, em código, como `#3dd65c`. Se ela for escura demais pra ler, o site clareia só a letra |
 | `pastas` | Onde estão as peças. O padrão é a pasta `conteudo/` |
 
 Se as peças já estão em outra pasta do computador, troque o caminho em `pastas`. Pode ser o caminho completo. Não precisa copiar vídeo grande pra dentro do kit.
@@ -117,22 +117,24 @@ O terceiro comando é opcional. Com o Edge instalado, `python testes/prints.py` 
 
 | Parte | Função |
 |---|---|
-| Topo | Nome, menu e busca. A busca olha título e formato, sem acento. |
-| Destaque | A sua peça mais recente que tem capa. Referência não entra aqui. |
+| Topo | Nome e busca. A busca olha título e formato, com ou sem acento. |
+| Menu do lado | Leva pra cada pasta e mostra quantas peças tem nela. **Fechar menu** deixa só os ícones, e o navegador lembra da sua escolha. No celular ele fica embaixo, e o que não cabe está em **Mais**. |
+| Início | A abertura com as suas capas e quantas peças esperam o ok. Embaixo, uma fileira pra cada situação. Referência não entra na abertura. |
 | Falta o ok | Rascunho, ou peça sem a linha `Status:`. |
 | Aprovados | `Status: aprovado` |
-| Reprovados | `Status: reprovado`, com o motivo do lado |
+| Reprovados | `Status: reprovado`, com o motivo embaixo do card |
 | Postados | `Status: postado` |
 | Estilos | Os modelos pelo nome. Aprovado pode ser usado. Reprovado não entra em peça nova. |
 | Referências | Posts guardados pra estudar, com o link do original. Não é peça pra aprovar. |
 | Tudo | Todas as peças, separadas por formato. |
-| Card | Capa, status, título e data. O clique abre a peça por cima da home. |
+| Todos, Vídeos, Carrosséis | Dentro de uma pasta de status, mostra só aquele tipo. |
+| Card | Capa em pé, status em cima e título embaixo. O clique abre a peça por cima da tela. |
 | Carrossel | Slides em sequência. Instagram e TikTok ficam lado a lado, no mesmo número. Embaixo, roteiro e legendas. |
 | Vídeo | Versões `v1` a `v4` lado a lado, com a legenda falada e o texto do post. |
 | Ver slides / Assistir | Abre em tela cheia. As setas do teclado trocam o slide. Esc fecha. |
 | Ícone de pasta | Abre a pasta daqueles arquivos no computador. |
 
-Pra mudar uma decisão, edite a linha `Status:` e rode `python gerar.py` de novo. Não há botão que grave isso.
+Pra mudar uma decisão, edite a linha `Status:` e rode `python gerar.py` de novo. Não tem botão que grave isso.
 
 ## 7. O que isto não faz
 

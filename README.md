@@ -1,11 +1,11 @@
 # Vitrine
 
-Um site privado, no seu computador, pra ver e validar carrosséis, vídeos, estilos e referências. Fundo escuro, fileiras, card com capa. O clique abre a peça.
+Um site privado, no seu computador, pra ver e validar carrosséis, vídeos, estilos e referências. Fundo escuro, menu do lado, capas em pé, uma fileira pra cada situação. O clique abre a peça.
 
 O que está em `conteudo/` é **exemplo**. Não é de uma pessoa real. Troque pelos seus arquivos.
 
 - **Passo a passo**, da instalação até o que cada parte da tela faz: [docs/PASSO-A-PASSO.md](docs/PASSO-A-PASSO.md)
-- **Vídeo**, com voz, legenda e as telas do exemplo: [docs/como-funciona.mp4](docs/como-funciona.mp4). O texto pra IA que aparece nele é uma versão antiga e mais curta: copie o [desta página](#pedir-pra-uma-ia-fazer).
+- **Vídeo**, com voz, legenda e as telas do exemplo: [docs/como-funciona.mp4](docs/como-funciona.mp4). Ele mostra o visual antigo e um texto antigo pra IA: copie o [desta página](#pedir-pra-uma-ia-fazer).
 
 ## Abrir o exemplo
 

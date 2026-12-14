@@ -4,7 +4,7 @@
 
 - Roda só no seu computador. O site abre direto do arquivo, sem servidor, sem conta e sem senha.
 - Não usa internet. As páginas não carregam nada de fora: fonte, estilo e código vêm da pasta `motor/`.
-- Não grava nada sozinho. Não usa cookie nem guarda dado no navegador.
+- Não grava nada sozinho. Não usa cookie. O navegador só lembra se o menu está aberto ou fechado.
 - `gerar.py` só lê as suas pastas. Ele escreve em um lugar só: `site/`.
 - Texto dos seus arquivos aparece como texto. Código colado num roteiro ou numa legenda não roda na página.
 - O `Link:` de uma referência só vira botão se começar com `http://` ou `https://`.
