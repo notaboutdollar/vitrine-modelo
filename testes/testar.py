@@ -108,6 +108,16 @@ class Kit(unittest.TestCase):
         self.assertEqual(rodar(self.kit, "gerar.py")[0], 0)
         self.assertIn("Sem motivo escrito.", (self.kit / "site/p/c-r.html").read_text(encoding="utf-8"))
 
+    def test_motivo_fica_junto_do_status_e_aparece_uma_vez(self):
+        self.carrossel("r", "# R\nStatus: reprovado\nMotivo: letra pequena\n")
+        self.arquivo("estilos/e.md", "# E\nTipo: vídeo\nStatus: reprovado\nMotivo: cor errada\n")
+        self.assertEqual(rodar(self.kit, "gerar.py")[0], 0)
+        for nome, motivo in (("c-r", "letra pequena"), ("e-e", "cor errada")):
+            pagina = (self.kit / f"site/p/{nome}.html").read_text(encoding="utf-8")
+            aviso = f"<p class='motivo'>{motivo}</p>"
+            self.assertEqual(pagina.count(aviso), 1, nome)
+            self.assertLess(pagina.index("<div class='p-esq'>"), pagina.index(aviso), nome)
+
     def test_referencia_nao_vira_destaque_nem_ganha_status(self):
         self.carrossel("minha", "# Minha peça\nStatus: rascunho\n")
         self.arquivo("referencias/alheia/capa.svg", SVG)

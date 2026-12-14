@@ -307,6 +307,7 @@ html.embutido, html.embutido body { background: transparent; }
 .p-info { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 32px; padding: 22px 48px 8px; }
 .linha.grande { font-size: 14px; }
 .p-info > * { min-width: 0; }
+.p-esq .motivo { display: block; overflow: visible; margin: 14px 0 0; font-size: 16px; color: var(--papel); }
 .sinopse { font-size: 16px; line-height: 1.55; margin: 14px 0 0; overflow-wrap: anywhere; }
 .p-dir { display: grid; gap: 8px; align-content: start; font-size: 14px; line-height: 1.45; color: var(--sec); }
 .rot { color: var(--rot); }

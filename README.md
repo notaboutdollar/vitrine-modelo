@@ -32,39 +32,25 @@ Não precisa arrumar nada antes: a IA separa as peças, mostra o plano e só mon
 
 | Onde você usa a IA | Serve pra | Texto |
 |---|---|---|
-| Programa que abre uma pasta do computador (Claude Code, Codex, Cursor, OpenBot) | Tudo, com vídeo grande | 1 |
+| Programa que mexe nas pastas do computador (Claude Code, Codex, Cursor, OpenBot) | Tudo, com vídeo grande | 1 |
 | Conversa no navegador ou no celular (ChatGPT, Claude) | Carrosséis e arquivos leves | 2 |
 
 Se der, use o primeiro: não precisa anexar nada.
 
-### Texto 1: a IA abre a pasta
+### Texto 1: cole e mande
 
-Baixe e extraia o kit, abra a pasta dele no programa, troque as duas linhas e cole:
+Não precisa baixar nem preencher nada. A IA baixa o kit e pergunta o seu nome e onde estão os seus arquivos:
 
 ```text
-Monte a minha vitrine com o kit desta pasta. Leia o AGENTS.md do kit e siga ele.
+Quero montar a minha vitrine: um site só no meu computador, pra ver e aprovar os meus carrosséis e vídeos.
 
-MEUS DADOS
-- Meu nome na tela: COLE AQUI
-- Pasta dos meus arquivos: COLE AQUI
+1. Baixe o kit de https://github.com/notaboutdollar/vitrine-modelo e extraia em Documentos, numa pasta chamada vitrine. Se ela já existir, não apague: me avise. Se você não consegue baixar ou mexer em pastas aqui, pare e me diga o que anexar.
+2. Leia o AGENTS.md do kit e siga ele.
+3. Me pergunte só duas coisas: o nome que aparece na tela e onde estão os meus arquivos. Espere a minha resposta.
+4. Antes de montar, me mostre numa tabela o que achou, o que fica de fora e as suas dúvidas. Espere o meu ok.
+5. Monte com cópias, confira e abra o site pra mim.
 
-PRIMEIRO, SÓ OLHE
-1. Veja todos os meus arquivos e me mostre uma tabela: cada peça, quais arquivos entram nela, em que ordem, e o status.
-2. Diga o que fica de fora e por quê. Arquivo pessoal (senha, documento, boleto) fica sempre de fora, e você não abre.
-3. Pergunte numa lista só o que você não conseguiu descobrir, e diga o que faz se eu não responder. Espere o meu ok.
-
-DEPOIS DO MEU OK
-4. Copie pra dentro de conteudo/, uma pasta por peça, com os nomes que o kit pede. Não mova, não renomeie e não apague os meus originais.
-5. Tire as peças de exemplo do kit.
-6. Rode gerar.py e conferir.py. Resolva o que aparecer em "faltando" ou me conte.
-
-REGRAS
-- Não invente status, motivo, legenda, link nem ordem. Se eu não disse, deixe sem.
-- Não dê nota nas minhas peças e não mude os meus textos.
-- Não publique nada na internet.
-
-NO FIM, ME DIGA
-O caminho do site/index.html, quantas peças entraram, o que ficou de fora e o que ainda falta de mim.
+Não mexa nos meus originais, não abra arquivo pessoal, não invente nada e não publique na internet.
 ```
 
 ### Texto 2: a conversa no navegador

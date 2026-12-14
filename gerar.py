@@ -573,7 +573,7 @@ def info_det(p, direita):
     aviso = ""
     if p["status"] == "reprovado":
         aviso = f"<p class='motivo'>{esc(p['motivo'] or 'Sem motivo escrito.')}</p>"
-    return (f"{aviso}<div class='p-info'><div class='p-esq'><div class='linha grande'>{chip(p)}{spans(linha)}</div>{sin}</div>"
+    return (f"<div class='p-info'><div class='p-esq'><div class='linha grande'>{chip(p)}{spans(linha)}</div>{aviso}{sin}</div>"
             f"<div class='p-dir'>{dirs}</div></div>")
 
 
@@ -741,8 +741,6 @@ def pagina_estilo(e, cfg, estilos):
          info_det(e, [("Tipo", esc(e["formato"])), ("Exemplo", exemplo),
                       ("Arquivo", f"<code>{esc(e['arquivo'].name)}</code>")])]
     h.append(sec("O que é", f"<div class='md'>{md_html(e['corpo']) or '<p class=mut>Sem descrição no arquivo.</p>'}</div>"))
-    if e["status"] == "reprovado":
-        h.append(sec("Motivo", f"<p class='motivo'>{esc(e['motivo'] or 'Sem motivo escrito.')}</p>"))
     outros = [x for x in estilos if x is not e]
     if outros:
         h.append(sec("Outros estilos", "<div class='minis'>" + "".join(mini_estilo(x, pagina) for x in outros) + "</div>"))
