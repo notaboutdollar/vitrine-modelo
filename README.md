@@ -5,7 +5,7 @@ Um site privado, no seu computador, pra ver e validar carrosséis, vídeos, esti
 O que está em `conteudo/` é **exemplo**. Não é de uma pessoa real. Troque pelos seus arquivos.
 
 - **Passo a passo**, da instalação até o que cada parte da tela faz: [docs/PASSO-A-PASSO.md](docs/PASSO-A-PASSO.md)
-- **Vídeo**, com voz, legenda e as telas do exemplo: [docs/como-funciona.mp4](docs/como-funciona.mp4)
+- **Vídeo**, com voz, legenda e as telas do exemplo: [docs/como-funciona.mp4](docs/como-funciona.mp4). O texto pra IA que aparece nele é uma versão antiga e mais curta: copie o [desta página](#pedir-pra-uma-ia-fazer).
 
 ## Abrir o exemplo
 
