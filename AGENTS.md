@@ -2,7 +2,7 @@
 
 Este repositório é um site escuro, em fileiras, no jeito de uma prateleira de séries. A pessoa vê carrosséis, vídeos, estilos e referências, e marca o que aprovou. O exemplo dentro de `conteudo/` é fictício. Não é de ninguém.
 
-Quem pediu o site manda. Você monta o site dela. Não inventa peça, não posta, não cria conta e não dá nota no trabalho dela. O texto pra pessoa, sem jargão, está em `PASSO-A-PASSO.md`. Mande ela pra esse arquivo. O vídeo do mesmo caminho está em `como-funciona.mp4`.
+Quem pediu o site manda. Você monta o site dela. Não inventa peça, não posta, não cria conta e não dá nota no trabalho dela. O texto pra pessoa, sem jargão, está em `docs/PASSO-A-PASSO.md`. Mande ela pra esse arquivo. O vídeo do mesmo caminho está em `docs/como-funciona.mp4`.
 
 ## Antes de editar
 
@@ -10,7 +10,15 @@ Quem pediu o site manda. Você monta o site dela. Não inventa peça, não posta
 2. Leia o que já existe em `conteudo/`.
 3. Pergunte só o que não dá pra decidir: onde estão os arquivos dela, se ela ainda não entregou nenhum.
 
-Se as pastas dela já existem em outro lugar do computador, aponte `casa.json` pra lá (caminho relativo ou absoluto). Não copie arquivo grande sem necessidade. Não apague o original.
+Se as pastas dela já existem em outro lugar do computador, aponte `casa.json` pra lá (caminho relativo ou absoluto). Não copie arquivo grande sem necessidade. Não apague o original. Nunca aponte pra dentro de `site/`: essa pasta é trocada a cada geração.
+
+## O que é de quem
+
+| Onde | Pode mexer? |
+|---|---|
+| `casa.json`, `conteudo/` (ou as pastas dela) | Sim. É o trabalho. |
+| `site/` | Não à mão. Só o `gerar.py` escreve ali. |
+| `gerar.py`, `conferir.py`, `motor/`, `testes/` | Só se ela pedir uma mudança no site. Depois, `python testes/testar.py` tem que passar. |
 
 ## Onde cada coisa entra
 
@@ -33,7 +41,7 @@ Uma segunda versão do carrossel pode ficar numa subpasta (`rascunho/`, `final/`
 
 ## O que escrever no arquivo
 
-Na primeira parte do `roteiro.md`, da `ficha.md` ou do estilo:
+No começo do `roteiro.md`, da `ficha.md` ou do estilo, logo abaixo do título e antes de qualquer texto:
 
 ```markdown
 # Título que a pessoa vê
@@ -56,6 +64,8 @@ Tipo: video
 Regras de status, sem exceção:
 
 - Só estas palavras: `rascunho`, `aprovado`, `reprovado`, `postado`.
+- A linha `Status:` no meio do texto não é lida. O `gerar.py` avisa em **faltando**.
+- `Link:` só vale com `http://` ou `https://`. Outro tipo de endereço fica de fora, com aviso.
 - Sem a linha `Status:`, o site mostra **sem status**. Não chute.
 - `reprovado` sem a linha `Motivo:` aparece como "sem motivo". Não invente o motivo.
 - A data do card é a da última mudança no arquivo. Não invente data.
@@ -72,12 +82,12 @@ python gerar.py
 python conferir.py
 ```
 
-`gerar.py` reescreve `site/` e diz quantas peças achou. `conferir.py` termina com erro se alguma página apontar pra um arquivo que não existe. Abra `site/index.html` no navegador.
+`gerar.py` só lê as pastas dela, monta o site novo e troca `site/` por ele. No fim diz quantas peças achou e lista em **faltando** o que ele não conseguiu ler. Leia essa lista e resolva cada linha, ou conte pra ela. `conferir.py` termina com erro se alguma página apontar pra um arquivo que não existe. Abra `site/index.html` no navegador.
 
 Pra ver em tamanho de computador e de celular, se o Edge estiver instalado:
 
 ```bash
-python prints.py
+python testes/prints.py
 ```
 
 Os prints caem em `prints/`. Olhe. Card sem imagem, texto cortado ou página em branco é erro.
@@ -86,6 +96,8 @@ Os prints caem em `prints/`. Olhe. Card sem imagem, texto cortado ou página em 
 
 - Não troque o exemplo por conteúdo de outra pessoa.
 - Não publique o site na internet se tiver rascunho ou vídeo de terceiros. Se a pessoa pedir pra publicar, avise isso antes e espere o ok.
+- Não faça `git push` com as peças dela num repositório público. Se ela quiser guardar no GitHub, o repositório é privado.
+- Não escreva senha, chave nem token em arquivo nenhum do kit.
 - Não adicione framework, biblioteca nova, CDN nem conta.
 - Não dê nota, ranking nem opinião nas peças. O site mostra. Quem decide é a pessoa.
 - Não apague os arquivos originais dela.

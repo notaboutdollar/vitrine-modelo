@@ -1,15 +1,17 @@
 """Tira prints do site com o Edge, em 1440 px e em 390 px.
 
-Uso: python prints.py
+Uso: python testes/prints.py
 O Edge não deixa a janela mais estreita que ~500 px. O print de celular
 abre a página dentro de um quadro de 390 px.
 """
 import html
+import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-AQUI = Path(__file__).resolve().parent
+AQUI = Path(__file__).resolve().parent.parent
 EDGE = Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")
 if not EDGE.exists():
     EDGE = Path(r"C:\Program Files\Microsoft\Edge\Application\msedge.exe")
@@ -48,7 +50,8 @@ def main():
     site = AQUI / "site"
     saida = AQUI / "prints"
     saida.mkdir(exist_ok=True)
-    perfil = AQUI / "cache" / "edge-perfil"
+    # Perfil novo a cada rodada: um perfil travado de uma rodada antiga faz o Edge sair sem tirar o print.
+    perfil = AQUI / "cache" / f"edge-perfil-{os.getpid()}"
     ok = True
     for pg in paginas(site):
         pg, _, ancora = pg.partition("#")
@@ -73,6 +76,7 @@ def main():
             else:
                 print(f"FALHOU: {png.name}")
                 ok = False
+    shutil.rmtree(perfil, ignore_errors=True)
     return 0 if ok else 1
 
 

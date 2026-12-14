@@ -20,7 +20,7 @@ A tela não grava sozinha. A decisão fica numa linha do arquivo. O comando `pyt
 1. Abra [o repositório](https://github.com/notaboutdollar/vitrine-modelo).
 2. Aperte **Code** e depois **Download ZIP**.
 3. Extraia o ZIP.
-4. Abra o arquivo `site/index.html` no navegador.
+4. Dentro da pasta extraída, abra o arquivo `site/index.html` no navegador.
 
 Não precisa de conta, senha nem internet. O nome no topo é "Seu nome" de propósito.
 
@@ -46,7 +46,7 @@ Tem que aparecer `Python 3.11` ou um número maior. No Mac, o comando costuma se
 
 ## 3. Pôr o seu nome
 
-Abra `casa.json` num editor de texto.
+Abra `casa.json`, na pasta do kit, num editor de texto.
 
 | Campo | O que muda |
 |---|---|
@@ -92,7 +92,9 @@ Link: https://endereco-do-post
 Tipo: carrossel
 ```
 
-Palavras de status, e só estas: `rascunho`, `aprovado`, `reprovado`, `postado`. Sem a linha `Status:`, o card mostra **sem status**. A data do card é a da última vez que o arquivo foi salvo.
+Essas linhas ficam no começo do arquivo, logo abaixo do título e antes do texto. Linha `Status:` no meio do texto não é lida, e o `gerar.py` avisa.
+
+Palavras de status, e só estas: `rascunho`, `aprovado`, `reprovado`, `postado`. Sem a linha `Status:`, o card mostra **sem status**. O `Link:` precisa começar com `http://` ou `https://`. A data do card é a da última vez que o arquivo foi salvo.
 
 ## 5. Gerar de novo
 
@@ -105,11 +107,11 @@ python conferir.py
 
 Abra de novo o `site/index.html`.
 
-`gerar.py` apaga a pasta `site/` e escreve outra, lendo as pastas. No fim ele diz quantos carrosséis, vídeos, estilos e referências achou. Se algum arquivo que devia existir não está lá, ele lista em **faltando**.
+`gerar.py` monta o site novo e troca a pasta `site/` por ele, lendo as suas pastas. Ele não mexe nos seus arquivos. Por isso, não guarde nada seu dentro de `site/`. No fim ele diz quantos carrosséis, vídeos, estilos e referências achou. Se algum arquivo que devia existir não está lá, ele lista em **faltando**.
 
 `conferir.py` abre as páginas e testa cada imagem, vídeo e link interno. Se algum não existir, ele para com erro. Se estiver tudo no lugar, a última linha é `ok: todo caminho apontado existe`.
 
-O terceiro comando é opcional. Com o Edge instalado, `python prints.py` salva fotos da tela em `prints/`, no tamanho de computador (1440 px) e de celular (390 px).
+O terceiro comando é opcional. Com o Edge instalado, `python testes/prints.py` salva fotos da tela em `prints/`, no tamanho de computador (1440 px) e de celular (390 px).
 
 ## 6. O que a tela faz
 
@@ -138,5 +140,12 @@ Pra mudar uma decisão, edite a linha `Status:` e rode `python gerar.py` de novo
 - Não pede senha e não cria conta.
 - Não dá nota na peça. Você olha e decide.
 - Não publica na internet. Rascunho e vídeo de outra pessoa ficam no seu computador. Publicar só se você pedir, sabendo disso.
+- Não usa internet: a tela não carrega nada de fora.
 
-Uma IA que for montar o site pra você lê o [AGENTS.md](AGENTS.md) e segue estes mesmos passos.
+## 8. Cuidado com as suas peças
+
+- Vai guardar a sua cópia no GitHub? Crie o repositório como **privado**. Com as suas peças em `conteudo/`, um repositório público mostra tudo pra qualquer pessoa.
+- Não escreva senha nem chave em `casa.json` ou nos arquivos das peças.
+- O resto está em [Segurança](../.github/SECURITY.md).
+
+Uma IA que for montar o site pra você lê o [AGENTS.md](../AGENTS.md) e segue estes mesmos passos.

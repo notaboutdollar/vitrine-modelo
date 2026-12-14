@@ -1,6 +1,7 @@
 """Confere se todo caminho apontado no site existe.
 
 Uso: python conferir.py
+Abre cada página de site/ e testa cada imagem, vídeo, link interno e fonte. Só lê.
 Sai com código 1 se faltar qualquer arquivo.
 """
 import html
@@ -42,6 +43,9 @@ def alvos(texto, pagina, site):
 
 
 def main():
+    for saida in (sys.stdout, sys.stderr):   # saída lida por outro programa: acento em UTF-8
+        if not saida.isatty():
+            saida.reconfigure(encoding="utf-8")
     site = (Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent / "site").resolve()
     paginas = sorted(site.rglob("*.html"))
     if not paginas:

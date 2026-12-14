@@ -1,0 +1,8 @@
+# Mesmo fim de linha em qualquer computador.
+* text=auto eol=lf
+*.woff2 binary
+*.mp4 binary
+*.png binary
+*.jpg binary
+# site/ é escrito pelo gerar.py: não entra na conta de linguagens nem abre no diff.
+site/** linguist-generated

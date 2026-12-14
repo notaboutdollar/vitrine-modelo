@@ -1,7 +1,12 @@
 """Refaz o site a partir das pastas de conteúdo.
 
-Só lê conteudo/ (ou os caminhos do casa.json). Escreve em site/.
 Uso: python gerar.py
+
+Lê o casa.json e as pastas que ele aponta (o padrão é conteudo/). Nunca escreve nelas.
+Escreve só em site/: monta o site novo numa pasta ao lado e troca no fim, pra um erro
+no meio não deixar você sem site. Não usa internet nem nada fora do Python.
+
+O arquivo segue esta ordem: utilidades, leitura das pastas, pedaços de página, páginas, main.
 """
 import html
 import json
@@ -16,6 +21,7 @@ from urllib.parse import quote
 
 RAIZ = Path(__file__).resolve().parent
 SITE = RAIZ / "site"
+NOVO = RAIZ / ".site-novo"   # o site é montado aqui e só troca de lugar com site/ quando deu certo
 IMG = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"}
 VID = {".mp4", ".mov", ".webm", ".m4v"}
 REDES = ("instagram", "tiktok", "slides")
@@ -73,6 +79,11 @@ def ordem_nome(p):
     return (int(m.group(1)) if m else 9999, p.name.lower())
 
 
+def subpastas(d):
+    """Uma pasta por peça. Nome que começa com _ ou ponto fica de fora (rascunho seu, pasta do sistema)."""
+    return [p for p in sorted(d.iterdir()) if p.is_dir() and not p.name.startswith(("_", "."))]
+
+
 def imagens(d):
     if not d or not d.is_dir():
         return []
@@ -86,31 +97,57 @@ def h1(texto):
     return None
 
 
+def linha_de_campo(linha):
+    """("status", "rascunho") se a linha for "Status: rascunho". None se for texto comum."""
+    m = re.match(r"(\w+)\s*:\s*(.*)$", linha.strip())
+    return (m.group(1).lower(), m.group(2).strip()) if m and m.group(1).lower() in CAMPOS else None
+
+
+def cabecalho(texto):
+    """Os campos do começo do arquivo e a linha de cada um. O começo acaba no primeiro texto comum."""
+    campos = {}
+    for n, linha in enumerate(texto.splitlines(), 1):
+        if not linha.strip() or linha.startswith("# "):
+            continue
+        par = linha_de_campo(linha)
+        if not par:
+            break
+        campos.setdefault(par[0], (par[1], n))
+    return campos
+
+
 def campo(texto, nome):
-    m = re.search(rf"(?im)^{nome}\s*:\s*(.+?)\s*$", texto)
-    return m.group(1).strip() if m else None
+    return cabecalho(texto).get(nome.lower(), ("", 0))[0] or None
 
 
 def status_de(texto, arquivo):
-    for n, linha in enumerate(texto.splitlines()[:25], 1):
-        m = re.match(r"(?i)status\s*:\s*(\S+)\s*$", linha.strip())
-        if not m:
-            continue
-        valor = m.group(1).lower()
-        if valor in STATUS_OK:
-            return valor, f"{arquivo.name}, linha {n}"
-        FALTANDO.append(f"{arquivo}: Status '{valor}' não vale. Use rascunho, aprovado, reprovado ou postado.")
+    achado = cabecalho(texto).get("status")
+    if not achado:
+        if re.search(r"(?im)^\s*status\s*:", texto):
+            FALTANDO.append(f"{arquivo}: a linha Status: está no meio do texto e não foi lida. Suba ela pra logo abaixo do título.")
         return None, None
+    valor, n = achado[0].lower(), achado[1]
+    if valor in STATUS_OK:
+        return valor, f"{arquivo.name}, linha {n}"
+    FALTANDO.append(f"{arquivo}: Status '{valor}' não vale. Use rascunho, aprovado, reprovado ou postado.")
     return None, None
 
 
+def link_de(texto, arquivo):
+    """O endereço da linha Link:, só se for http ou https. Outro tipo de endereço não vira link."""
+    link = campo(texto, "Link") or ""
+    if link and not re.match(r"(?i)https?://[^\s<>\"']+$", link):
+        FALTANDO.append(f"{arquivo}: o Link '{link[:60]}' não começa com http:// ou https:// e ficou de fora.")
+        return ""
+    return link
+
+
 def corpo_md(texto):
+    """O texto do arquivo sem o começo (título e campos)."""
     linhas, pulou = [], False
     for linha in texto.splitlines():
         if not pulou:
-            if linha.startswith("# ") or re.match(r"(?i)^(" + "|".join(CAMPOS) + r")\s*:", linha.strip()):
-                continue
-            if not linha.strip():
+            if not linha.strip() or linha.startswith("# ") or linha_de_campo(linha):
                 continue
             pulou = True
         linhas.append(linha)
@@ -184,8 +221,16 @@ def cor_valida(cor):
 
 
 def casa():
+    """Nome, cor e pastas do casa.json. O que vier errado cai no padrão; o que não der pra ler vira erro claro."""
     arq = RAIZ / "casa.json"
-    dados = json.loads(arq.read_text(encoding="utf-8"))
+    try:
+        dados = json.loads(arq.read_text(encoding="utf-8-sig"))
+    except FileNotFoundError:
+        raise SystemExit(f"ERRO: não achei o casa.json em {RAIZ}")
+    except ValueError as e:
+        raise SystemExit(f"ERRO: o casa.json está com erro de escrita ({e}). Confira aspas e vírgulas.")
+    if not isinstance(dados, dict) or not isinstance(dados.get("pastas", {}), dict):
+        raise SystemExit("ERRO: o casa.json precisa ser uma lista de campos entre chaves, como no exemplo.")
     pastas = {}
     for chave, padrao in (
         ("carrosseis", "conteudo/carrosseis"),
@@ -368,7 +413,7 @@ def referencia(pasta):
     return {
         "tipo": "ref", "id": "r-" + slug(pasta.name), "pasta": pasta,
         "titulo": h1(texto) or pasta.name, "status": None, "fonte": None, "motivo": "",
-        "link": campo(texto, "Link") or "", "formato": (campo(texto, "Tipo") or "referência"),
+        "link": link_de(texto, ficha), "formato": (campo(texto, "Tipo") or "referência"),
         "capa": next((f for f in capas if f.stem.lower() == "capa"), None) or (capas[0] if capas else None),
         "video": videos[0] if videos else None, "corpo": corpo, "sinopse": primeiro_paragrafo(corpo),
         "atualizado": mais_novo([f for f in pasta.rglob("*") if f.is_file()], pasta),
@@ -714,9 +759,9 @@ def mini_estilo(e, pagina):
 
 def pagina_ref(r, cfg, refs):
     pagina = SITE / "p" / f"{r['id']}.html"
-    botao = f"<a class='btn branco' href='{esc(r['link'])}' target='_blank' rel='noopener'>Ver o post original</a>" if r["link"] else ""
+    botao = f"<a class='btn branco' href='{esc(r['link'])}' target='_blank' rel='noopener noreferrer'>Ver o post original</a>" if r["link"] else ""
     h = [topo_det(r, pagina, fundo_poster(r, pagina), botao + botao_pasta(r["pasta"], pagina)),
-         info_det(r, [("Tipo", esc(r["formato"])), ("Post", f"<a href='{esc(r['link'])}' target='_blank' rel='noopener'>original</a>" if r["link"] else None)])]
+         info_det(r, [("Tipo", esc(r["formato"])), ("Post", f"<a href='{esc(r['link'])}' target='_blank' rel='noopener noreferrer'>original</a>" if r["link"] else None)])]
     if r.get("video"):
         h.append(sec("Vídeo", f"<video class='vert' controls preload='metadata' src='{esc(url_de(r['video'], pagina))}'></video>"))
     if r["corpo"]:
@@ -790,29 +835,40 @@ def home(cfg, carrosseis, videos, estilos, refs):
 
 
 def escrever(p, texto):
+    """p é o endereço final, dentro de site/. O arquivo nasce na pasta do site novo."""
+    p = NOVO / p.relative_to(SITE)
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(texto, encoding="utf-8")
+    p.write_text(texto, encoding="utf-8", newline="\n")
 
 
 def main():
+    for saida in (sys.stdout, sys.stderr):   # saída lida por outro programa: acento em UTF-8
+        if not saida.isatty():
+            saida.reconfigure(encoding="utf-8")
     cfg = casa()
     for chave, pasta in cfg["pastas"].items():
         if not pasta.is_dir():
             print(f"ERRO: pasta não encontrada ({chave}): {pasta}")
             return 1
-    if SITE.exists():
-        shutil.rmtree(SITE)
-    (SITE / "p").mkdir(parents=True)
+        if pasta in (SITE, NOVO) or SITE in pasta.parents or NOVO in pasta.parents:
+            print(f"ERRO: a pasta de {chave} está dentro de site/, que é apagada a cada geração: {pasta}")
+            print("Tire os seus arquivos de lá e aponte o casa.json pra outra pasta.")
+            return 1
+    if NOVO.exists():
+        shutil.rmtree(NOVO)
+    (NOVO / "p").mkdir(parents=True)
 
-    carrosseis = [carrossel(d) for d in sorted(cfg["pastas"]["carrosseis"].iterdir()) if d.is_dir() and not d.name.startswith("_")]
-    videos = [video(d) for d in sorted(cfg["pastas"]["videos"].iterdir()) if d.is_dir() and not d.name.startswith("_")]
+    carrosseis = [carrossel(d) for d in subpastas(cfg["pastas"]["carrosseis"])]
+    videos = [video(d) for d in subpastas(cfg["pastas"]["videos"])]
     pecas = carrosseis + videos
     estilos = [estilo(f, pecas) for f in sorted(cfg["pastas"]["estilos"].glob("*.md"))]
-    refs = [referencia(d) for d in sorted(cfg["pastas"]["referencias"].iterdir()) if d.is_dir() and not d.name.startswith("_")]
+    refs = [referencia(d) for d in subpastas(cfg["pastas"]["referencias"])]
 
     ids = [p["id"] for p in pecas + estilos + refs]
-    if len(ids) != len(set(ids)):
-        print("ERRO: duas peças com o mesmo id")
+    repetidos = sorted({i for i in ids if ids.count(i) > 1})
+    if repetidos:
+        print(f"ERRO: duas pastas viram o mesmo endereço ({', '.join(repetidos)}). Mude o nome de uma delas.")
+        shutil.rmtree(NOVO)
         return 1
 
     for p in carrosseis:
@@ -825,9 +881,12 @@ def main():
         escrever(SITE / "p" / f"{r['id']}.html", pagina_ref(r, cfg, refs))
     escrever(SITE / "index.html", home(cfg, carrosseis, videos, estilos, refs))
     escrever(SITE / "ajuste.css", f":root {{\n  --verde: {cfg['cor']};\n  --acento: {cfg['cor']};\n}}\n")
-    shutil.copyfile(RAIZ / "motor" / "estilo.css", SITE / "estilo.css")
-    shutil.copyfile(RAIZ / "motor" / "vitrine.js", SITE / "vitrine.js")
-    shutil.copytree(RAIZ / "motor" / "marca", SITE / "marca")
+    shutil.copyfile(RAIZ / "motor" / "estilo.css", NOVO / "estilo.css")
+    shutil.copyfile(RAIZ / "motor" / "vitrine.js", NOVO / "vitrine.js")
+    shutil.copytree(RAIZ / "motor" / "marca", NOVO / "marca")
+    if SITE.exists():
+        shutil.rmtree(SITE)
+    NOVO.rename(SITE)
 
     n_img = sum(1 for p in carrosseis for v in p["versoes"] for lst in v["redes"].values() for _ in lst)
     n_vid = sum(1 for p in videos for v in p["versoes"] for _ in v["videos"]) + sum(1 for r in refs if r.get("video"))

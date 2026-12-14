@@ -120,6 +120,7 @@
   }
 
   function novoIframe(id) {
+    if (!/^[\w-]+$/.test(id)) return;
     var velho = janela.querySelector('iframe');
     if (velho) velho.remove();
     var f = document.createElement('iframe');

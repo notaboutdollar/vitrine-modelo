@@ -1,5 +1,14 @@
+# Sobras de rodar o kit
 __pycache__/
 *.pyc
+.site-novo/
 cache/
 prints/
+
+# Nunca vai pro GitHub: segredo e arquivo do sistema
+.env
+.env.*
+*.key
+*.pem
 .DS_Store
+Thumbs.db
